@@ -11,7 +11,7 @@ import {
 } from '../lib/firebase';
 import { TRANSLATIONS, type Language, type SurfaceTheme, type Translations } from '../lib/i18n';
 
-export type PageId = 'home' | 'about' | 'projects' | 'blog' | 'contact' | 'admin';
+export type PageId = 'home' | 'about' | 'projects' | 'contact' | 'admin';
 export type ColorMode = 'light' | 'dark';
 
 export interface SiteSettings {
@@ -63,7 +63,7 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 function getInitialPage(): PageId {
   const hash = window.location.hash.replace('#', '').toLowerCase();
-  if (hash === 'about' || hash === 'projects' || hash === 'blog' || hash === 'contact' || hash === 'admin') {
+  if (hash === 'about' || hash === 'projects' || hash === 'contact' || hash === 'admin') {
     return hash;
   }
   return 'home';

@@ -7,11 +7,10 @@ import { DmgLogo } from './DmgLogo';
 import { Button } from './ui/button';
 import { cn } from '../lib/utils';
 
-const NAV_ITEMS: { id: PageId; key: 'home' | 'about' | 'projects' | 'blog' | 'contact' }[] = [
+const NAV_ITEMS: { id: PageId; key: 'home' | 'about' | 'projects' | 'contact' }[] = [
   { id: 'home', key: 'home' },
   { id: 'about', key: 'about' },
   { id: 'projects', key: 'projects' },
-  { id: 'blog', key: 'blog' },
   { id: 'contact', key: 'contact' },
 ];
 

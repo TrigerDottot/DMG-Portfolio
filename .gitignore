@@ -1,8 +1,40 @@
+# Dependencies & build output
 node_modules/
 build/
 dist/
 coverage/
 .DS_Store
 *.log
-.env*
+
+# Environment variables & secrets
+.env
+.env.*
 !.env.example
+secrets/
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials*.json
+*secret*.json
+
+# Firebase config, service accounts & local emulator/debug files
+firebase-applet-config.json
+firebase-applet-config.*.json
+!firebase-applet-config.example.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+google-services.json
+GoogleService-Info.plist
+.firebase/
+firebase-debug*.log
+firestore-debug*.log
+ui-debug*.log
+DRAFT_firestore.rules
+
+# Workspace & personal uploaded assets
+.aistudio/
+public/assets/aistudio/
+*.pdf

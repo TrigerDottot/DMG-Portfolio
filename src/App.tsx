@@ -9,7 +9,6 @@ import { getArchitectureMotion } from './lib/themeMotion';
 import { AboutPage } from './components/AboutPage';
 import { AdminPage } from './components/AdminPage';
 import { AppearanceStudioDialog } from './components/AppearanceStudioDialog';
-import { BlogPage } from './components/BlogPage';
 import { ContactPage } from './components/ContactPage';
 import { DevToolsGuard } from './components/DevToolsGuard';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -42,8 +41,6 @@ function PortfolioShell() {
         return <AboutPage />;
       case 'projects':
         return <ProjectsPage />;
-      case 'blog':
-        return <BlogPage />;
       case 'contact':
         return <ContactPage />;
       case 'admin':

@@ -11,7 +11,6 @@ export interface Translations {
     home: string;
     about: string;
     projects: string;
-    blog: string;
     contact: string;
     customize: string;
   };
@@ -75,15 +74,6 @@ export interface Translations {
   projects: {
     title: string;
     subtitle: string;
-    searchPlaceholder: string;
-    categories: {
-      all: string;
-      fullstack: string;
-      android: string;
-      rust: string;
-      qa: string;
-    };
-    languageFilterAll: string;
     featuredHeading: string;
     githubHeading: string;
     githubLoading: string;
@@ -91,7 +81,6 @@ export interface Translations {
     githubViewRepo: string;
     inspectDetails: string;
     activeFocusLabel: string;
-    galleryLabel: string;
     interactiveVisualizerLabel: string;
     visualizerTogglePlay: string;
     visualizerTogglePause: string;
@@ -99,23 +88,11 @@ export interface Translations {
     architectureHighlights: string;
     stackLabel: string;
   };
-  blog: {
-    title: string;
-    subtitle: string;
-    allCategories: string;
-    readArticle: string;
-    backToList: string;
-    minutesRead: string;
-    emptyTitle: string;
-    emptyDesc: string;
-    publishedLabel: string;
-  };
   contact: {
     title: string;
     subtitle: string;
     availabilityLabel: string;
     emailLabel: string;
-    phoneLabel: string;
     revealContact: string;
     locationLabel: string;
     locationValue: string;
@@ -145,18 +122,11 @@ export interface Translations {
     unauthorizedTitle: string;
     unauthorizedDesc: string;
     tabs: {
-      posts: string;
       projects: string;
       messages: string;
       settings: string;
     };
-    newPost: string;
-    editPost: string;
-    savePost: string;
     deleteBtn: string;
-    published: string;
-    draft: string;
-    seedPosts: string;
     newProject: string;
     saveProject: string;
     markRead: string;
@@ -182,7 +152,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       home: 'Home',
       about: 'About',
       projects: 'Projects',
-      blog: 'Blog',
       contact: 'Contact',
       customize: 'Studio',
     },
@@ -326,23 +295,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     projects: {
       title: 'Projects & Open-Source Work',
       subtitle: 'Flagship builds alongside public repositories synced from GitHub.',
-      searchPlaceholder: 'Search projects, languages, or topics...',
-      categories: {
-        all: 'All Work',
-        fullstack: 'Full Stack & Web',
-        android: 'Android & Mobile',
-        rust: 'Rust & Desktop',
-        qa: 'QA & Automation',
-      },
-      languageFilterAll: 'All Languages',
       featuredHeading: 'Featured Case Studies',
       githubHeading: 'GitHub Repositories (TrigerDottot)',
       githubLoading: 'Syncing repositories from GitHub...',
-      githubEmpty: 'No repositories match the current filter.',
+      githubEmpty: 'No public repositories available right now.',
       githubViewRepo: 'View on GitHub',
       inspectDetails: 'Inspect Architecture',
       activeFocusLabel: 'Active Focus',
-      galleryLabel: 'Expressive Crystal Interface Previews',
       interactiveVisualizerLabel: 'Live Audio-Reactive Canvas Preview (Simulated Beat)',
       visualizerTogglePlay: 'Run Beat Preview',
       visualizerTogglePause: 'Pause Preview',
@@ -350,23 +309,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       architectureHighlights: 'Architecture & Engineering Highlights',
       stackLabel: 'Technology Stack',
     },
-    blog: {
-      title: 'Engineering Notes & Blog',
-      subtitle: 'Deep dives on Rust, offline-first Android vaults, Expressive Crystal UI, and automated testing.',
-      allCategories: 'All Topics',
-      readArticle: 'Read Article',
-      backToList: 'Back to Articles',
-      minutesRead: 'min read',
-      emptyTitle: 'No published articles yet',
-      emptyDesc: 'Published engineering articles will appear here.',
-      publishedLabel: 'Published',
-    },
     contact: {
       title: 'Let’s Build Something Together',
       subtitle: 'If your team needs an engineer who cares about clean architecture, thorough testing, and shipping reliable software, send a note.',
       availabilityLabel: 'Availability',
       emailLabel: 'Direct Email',
-      phoneLabel: 'Phone (Protected)',
       revealContact: 'Reveal Contact Info',
       locationLabel: 'Location',
       locationValue: 'Hermosillo, Sonora, Mexico',
@@ -389,25 +336,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     admin: {
       title: 'Portfolio Content Studio',
-      subtitle: 'Manage bilingual blog posts, project entries, visitor messages, and site settings.',
+      subtitle: 'Manage custom project entries, visitor messages, and site settings.',
       signInPrompt: 'Sign in with your verified Google administrator account to manage portfolio content.',
       signInBtn: 'Sign in with Google',
       signOutBtn: 'Sign Out',
       unauthorizedTitle: 'Administrator Access Restricted',
       unauthorizedDesc: 'This signed-in account does not have CMS permissions for this portfolio.',
       tabs: {
-        posts: 'Blog Posts',
         projects: 'Custom Projects',
         messages: 'Inbox Messages',
         settings: 'Site Settings',
       },
-      newPost: 'New Article',
-      editPost: 'Edit Article',
-      savePost: 'Save Article',
       deleteBtn: 'Delete',
-      published: 'Published',
-      draft: 'Draft',
-      seedPosts: 'Load Starter Articles',
       newProject: 'Add Project',
       saveProject: 'Save Project',
       markRead: 'Mark Read',
@@ -431,7 +371,6 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       home: 'Inicio',
       about: 'Sobre mí',
       projects: 'Proyectos',
-      blog: 'Blog',
       contact: 'Contacto',
       customize: 'Estudio',
     },
@@ -575,23 +514,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     projects: {
       title: 'Proyectos y Código Abierto',
       subtitle: 'Proyectos principales junto con mis repositorios públicos sincronizados desde GitHub.',
-      searchPlaceholder: 'Buscar proyectos, lenguajes o temas...',
-      categories: {
-        all: 'Todos',
-        fullstack: 'Full Stack y Web',
-        android: 'Android y Móvil',
-        rust: 'Rust y Escritorio',
-        qa: 'QA y Automatización',
-      },
-      languageFilterAll: 'Todos los Lenguajes',
       featuredHeading: 'Casos de Estudio Destacados',
       githubHeading: 'Repositorios en GitHub (TrigerDottot)',
       githubLoading: 'Sincronizando repositorios desde GitHub...',
-      githubEmpty: 'Ningún repositorio coincide con el filtro actual.',
+      githubEmpty: 'No hay repositorios públicos disponibles por el momento.',
       githubViewRepo: 'Ver en GitHub',
       inspectDetails: 'Ver Arquitectura',
       activeFocusLabel: 'Enfoque Activo',
-      galleryLabel: 'Vistas Previas en Expressive Crystal',
       interactiveVisualizerLabel: 'Vista Previa Interactiva Reactiva al Audio (Beat Simulado)',
       visualizerTogglePlay: 'Iniciar Vista Previa',
       visualizerTogglePause: 'Pausar Vista Previa',
@@ -599,23 +528,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       architectureHighlights: 'Puntos Clave de Arquitectura',
       stackLabel: 'Stack Tecnológico',
     },
-    blog: {
-      title: 'Notas de Ingeniería y Blog',
-      subtitle: 'Artículos sobre Rust, bóvedas cifradas en Android, diseño Expressive Crystal y pruebas automatizadas.',
-      allCategories: 'Todos los Temas',
-      readArticle: 'Leer Artículo',
-      backToList: 'Volver a Artículos',
-      minutesRead: 'min de lectura',
-      emptyTitle: 'Aún no hay artículos publicados',
-      emptyDesc: 'Los artículos publicados aparecerán aquí al instante.',
-      publishedLabel: 'Publicado',
-    },
     contact: {
       title: 'Construyamos Algo Juntos',
       subtitle: 'Si tu equipo busca a un ingeniero que cuida la arquitectura limpia, las pruebas y la entrega confiable, escríbeme.',
       availabilityLabel: 'Disponibilidad',
       emailLabel: 'Correo Directo',
-      phoneLabel: 'Teléfono (Protegido)',
       revealContact: 'Mostrar Datos de Contacto',
       locationLabel: 'Ubicación',
       locationValue: 'Hermosillo, Sonora, México',
@@ -638,25 +555,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     admin: {
       title: 'Estudio de Contenido',
-      subtitle: 'Gestiona artículos bilingües del blog, proyectos personalizados, mensajes y ajustes del sitio.',
+      subtitle: 'Gestiona proyectos personalizados, mensajes de contacto y ajustes del sitio.',
       signInPrompt: 'Inicia sesión con tu cuenta verificada de Google para administrar el contenido del portafolio.',
       signInBtn: 'Iniciar sesión con Google',
       signOutBtn: 'Cerrar Sesión',
       unauthorizedTitle: 'Acceso Restringido',
       unauthorizedDesc: 'Esta cuenta no cuenta con permisos de administración para este portafolio.',
       tabs: {
-        posts: 'Artículos del Blog',
         projects: 'Proyectos Propios',
         messages: 'Bandeja de Contacto',
         settings: 'Ajustes del Sitio',
       },
-      newPost: 'Nuevo Artículo',
-      editPost: 'Editar Artículo',
-      savePost: 'Guardar Artículo',
       deleteBtn: 'Eliminar',
-      published: 'Publicado',
-      draft: 'Borrador',
-      seedPosts: 'Cargar Artículos Iniciales',
       newProject: 'Agregar Proyecto',
       saveProject: 'Guardar Proyecto',
       markRead: 'Marcar Leído',

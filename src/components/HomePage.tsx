@@ -1,11 +1,8 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight, ExternalLink, Layers, Moon, Sun } from 'lucide-react';
+import { Compass, ExternalLink, Layers, Moon, SlidersHorizontal, Sun } from 'lucide-react';
 import { motion } from 'motion/react';
-import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
-import { FLAGSHIP_PROJECTS, STARTER_BLOG_POSTS } from '../data/portfolioData';
+import { FLAGSHIP_PROJECTS } from '../data/portfolioData';
 import type { SurfaceTheme } from '../lib/i18n';
-import { db } from '../lib/firebase';
 import {
   getArchitectureMotion,
   getFrameLayoutTransition,
@@ -13,16 +10,6 @@ import {
 import { cn } from '../lib/utils';
 import { Button } from './ui/button';
 import { CrystalIconTile } from './ui/CrystalIconTile';
-
-interface PreviewArticle {
-  id: string;
-  titleEn: string;
-  titleEs: string;
-  excerptEn: string;
-  excerptEs: string;
-  category: string;
-  readTimeMin: number;
-}
 
 const SURFACE_PILLS: { id: SurfaceTheme; shortLabel: string }[] = [
   { id: 'expressive-crystal', shortLabel: 'Expressive Crystal' },
@@ -41,6 +28,7 @@ export function HomePage() {
     toggleColorMode,
     toggleLanguage,
     navigate,
+    setStudioOpen,
     siteSettings,
   } = useApp();
 
@@ -50,54 +38,7 @@ export function HomePage() {
   const isM3 = surfaceTheme === 'm3-expressive';
   const isCrystal = surfaceTheme === 'expressive-crystal';
 
-  const [articles, setArticles] = useState<PreviewArticle[]>(
-    STARTER_BLOG_POSTS.slice(0, 2).map((item) => ({
-      id: item.slug,
-      titleEn: item.titleEn,
-      titleEs: item.titleEs,
-      excerptEn: item.excerptEn,
-      excerptEs: item.excerptEs,
-      category: item.category,
-      readTimeMin: item.readTimeMin,
-    }))
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    async function loadRecentPosts() {
-      try {
-        const q = query(
-          collection(db, 'blogPosts'),
-          where('published', '==', true),
-          orderBy('createdAt', 'desc'),
-          limit(2)
-        );
-        const snap = await getDocs(q);
-        if (!cancelled && !snap.empty) {
-          setArticles(
-            snap.docs.map((d) => {
-              const data = d.data();
-              return {
-                id: d.id,
-                titleEn: String(data.titleEn || ''),
-                titleEs: String(data.titleEs || ''),
-                excerptEn: String(data.excerptEn || ''),
-                excerptEs: String(data.excerptEs || ''),
-                category: String(data.category || 'Engineering'),
-                readTimeMin: Number(data.readTimeMin || 4),
-              };
-            })
-          );
-        }
-      } catch {
-        // Fallback to starter curated notes if Firestore has no published posts yet
-      }
-    }
-    void loadRecentPosts();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const activeThemeMeta = t.appearance.themes[surfaceTheme];
 
   const heroHeadline = language === 'es-MX' ? siteSettings.headlineEs : siteSettings.headlineEn;
   const heroLead = language === 'es-MX' ? siteSettings.bioEs : siteSettings.bioEn;
@@ -152,7 +93,7 @@ export function HomePage() {
             </div>
           </div>
 
-          {/* Right Visual Anchor: Live Surface Showcase */}
+          {/* Right Visual Anchor: Live Surface Showcase (Zero Static Images) */}
           <div className="lg:col-span-5 flex">
             <motion.div
               layout
@@ -212,33 +153,82 @@ export function HomePage() {
                 </div>
               </div>
 
-              {/* AetherFiles Expressive Crystal Preview */}
-              <div className="grid grid-cols-2 gap-3">
-                <div className="rounded-2xl overflow-hidden border border-subtle-ink bg-slate-900/5 aspect-[9/14] relative group">
-                  <img
-                    src="/assets/aistudio/expressive-crystal-sample_01fffca4.jpeg"
-                    alt="AetherFiles Expressive Crystal Theme Studio"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent p-3">
-                    <span className="text-[11px] font-medium text-white block truncate">
-                      Expressive Crystal UI
+              {/* Active Surface Specimen Frame */}
+              <div className="space-y-3">
+                <div
+                  className={cn(
+                    'p-4 sm:p-5 space-y-3 border border-subtle-ink transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
+                    isLiquid
+                      ? 'rounded-3xl bg-[var(--surface-elevated)]'
+                      : isM3
+                        ? 'rounded-3xl bg-[var(--surface-elevated)]'
+                        : 'rounded-2xl bg-[var(--surface-elevated)]'
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-ink">
+                    <span>{t.appearance.surfaceLabel}</span>
+                    <span className="font-semibold text-accent-ink">
+                      {colorMode === 'dark' ? t.appearance.dark : t.appearance.light}
                     </span>
                   </div>
+                  <div className="font-display text-lg sm:text-xl font-bold text-primary-ink">
+                    {activeThemeMeta.name}
+                  </div>
+                  <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
+                    {activeThemeMeta.desc}
+                  </p>
                 </div>
-                <div className="rounded-2xl overflow-hidden border border-subtle-ink bg-slate-900/5 aspect-[9/14] relative group">
-                  <img
-                    src="/assets/aistudio/Gemini_Generated_Image_80hijp80hijp80hi_4455e706.jpeg"
-                    alt="AetherFiles Storage Telemetry Dashboard"
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
-                  />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent p-3">
-                    <span className="text-[11px] font-medium text-white block truncate">
-                      AetherFiles Telemetry
-                    </span>
-                  </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => navigate('about')}
+                    className={cn(
+                      'p-3.5 text-left border border-subtle-ink transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer flex flex-col gap-2.5',
+                      isLiquid
+                        ? 'rounded-3xl surface-control-layer liquid-lens-capsule'
+                        : isM3
+                          ? 'rounded-3xl bg-[var(--surface-elevated)] hover:bg-accent-soft'
+                          : 'rounded-2xl bg-[var(--surface-elevated)] hover:brightness-105'
+                    )}
+                  >
+                    <CrystalIconTile size="sm" tone="teal">
+                      <Compass className="h-4 w-4" />
+                    </CrystalIconTile>
+                    <div>
+                      <div className="font-display text-sm font-bold text-primary-ink">
+                        {t.nav.about}
+                      </div>
+                      <div className="text-xs text-muted-ink truncate">
+                        {t.hero.metrics.platformsValue}
+                      </div>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setStudioOpen(true)}
+                    className={cn(
+                      'p-3.5 text-left border border-subtle-ink transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer flex flex-col gap-2.5',
+                      isLiquid
+                        ? 'rounded-3xl surface-control-layer liquid-lens-capsule'
+                        : isM3
+                          ? 'rounded-3xl bg-[var(--surface-elevated)] hover:bg-accent-soft'
+                          : 'rounded-2xl bg-[var(--surface-elevated)] hover:brightness-105'
+                    )}
+                  >
+                    <CrystalIconTile size="sm" tone="coral">
+                      <SlidersHorizontal className="h-4 w-4" />
+                    </CrystalIconTile>
+                    <div>
+                      <div className="font-display text-sm font-bold text-primary-ink">
+                        {t.nav.customize}
+                      </div>
+                      <div className="text-xs text-muted-ink truncate">
+                        {activeThemeMeta.name}
+                      </div>
+                    </div>
+                  </button>
                 </div>
               </div>
 
@@ -369,57 +359,6 @@ export function HomePage() {
               <div className="pt-4 border-t border-subtle-ink text-xs font-mono text-secondary-ink truncate">
                 {proj.stack.slice(0, 4).join(', ')}
               </div>
-            </motion.article>
-          ))}
-        </div>
-      </section>
-
-      {/* Integrated Engineering Blog Preview */}
-      <section className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-primary-ink">
-              {t.blog.title}
-            </h2>
-            <p className="mt-1 text-sm text-secondary-ink">{t.blog.subtitle}</p>
-          </div>
-          <Button type="button" variant="outline" onClick={() => navigate('blog')}>
-            <span>{t.nav.blog}</span>
-          </Button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {articles.map((post, idx) => (
-            <motion.article
-              key={post.id}
-              layout
-              variants={archMotion.cardVariants}
-              initial="initial"
-              animate="animate"
-              transition={archMotion.cardTransition(idx)}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.985 }}
-              onClick={() => navigate('blog')}
-              className="surface-panel p-6 flex flex-col justify-between gap-4 cursor-pointer"
-            >
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between gap-2 text-xs text-muted-ink tabular-nums">
-                  <span>{post.category}</span>
-                  <span>
-                    {post.readTimeMin} {t.blog.minutesRead}
-                  </span>
-                </div>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-primary-ink">
-                  {language === 'es-MX' ? post.titleEs : post.titleEn}
-                </h3>
-                <p className="text-sm text-secondary-ink leading-relaxed">
-                  {language === 'es-MX' ? post.excerptEs : post.excerptEn}
-                </p>
-              </div>
-              <span className="text-xs font-semibold text-accent-ink inline-flex items-center gap-1">
-                {t.blog.readArticle}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </span>
             </motion.article>
           ))}
         </div>

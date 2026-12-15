@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
   Archive,
-  BookPlus,
   Check,
   Edit3,
   LogIn,
@@ -24,28 +23,12 @@ import {
   updateDoc,
 } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
-import { STARTER_BLOG_POSTS, type ProjectCategory } from '../data/portfolioData';
+import { type ProjectCategory } from '../data/portfolioData';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
-import { formatDate, slugify } from '../lib/utils';
+import { formatDate } from '../lib/utils';
 import { Button } from './ui/button';
 import { Input, Switch, Textarea } from './ui/controls';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
-
-interface AdminPost {
-  id: string;
-  titleEn: string;
-  titleEs: string;
-  slug: string;
-  excerptEn: string;
-  excerptEs: string;
-  contentEn: string;
-  contentEs: string;
-  category: 'Engineering' | 'Rust & Systems' | 'Android & Security' | 'QA & Architecture' | 'Music & Creative';
-  tags: string[];
-  readTimeMin: number;
-  published: boolean;
-  featured: boolean;
-}
 
 interface AdminProject {
   id: string;
@@ -75,21 +58,6 @@ interface AdminMessage {
   status: 'new' | 'read' | 'archived';
   createdAt: unknown;
 }
-
-const EMPTY_POST: Omit<AdminPost, 'id'> = {
-  titleEn: '',
-  titleEs: '',
-  slug: '',
-  excerptEn: '',
-  excerptEs: '',
-  contentEn: '',
-  contentEs: '',
-  category: 'Engineering',
-  tags: ['Engineering'],
-  readTimeMin: 4,
-  published: true,
-  featured: false,
-};
 
 const EMPTY_PROJECT: Omit<AdminProject, 'id'> = {
   title: '',
@@ -121,16 +89,10 @@ export function AdminPage() {
     refreshSiteSettings,
   } = useApp();
 
-  const [posts, setPosts] = useState<AdminPost[]>([]);
   const [projects, setProjects] = useState<AdminProject[]>([]);
   const [messages, setMessages] = useState<AdminMessage[]>([]);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
-  // Post editor state
-  const [editingPostId, setEditingPostId] = useState<string | null>(null);
-  const [postForm, setPostForm] = useState<Omit<AdminPost, 'id'>>(EMPTY_POST);
-  const [tagsText, setTagsText] = useState('Engineering');
 
   // Project editor state
   const [editingProjectId, setEditingProjectId] = useState<string | null>(null);
@@ -147,32 +109,10 @@ export function AdminPage() {
   const loadAdminData = useCallback(async () => {
     if (!authReady || !user || !isAdmin) return;
     try {
-      const [postsSnap, projSnap, msgSnap] = await Promise.all([
-        getDocs(query(collection(db, 'blogPosts'), orderBy('createdAt', 'desc'), limit(50))),
+      const [projSnap, msgSnap] = await Promise.all([
         getDocs(query(collection(db, 'portfolioProjects'), orderBy('displayOrder', 'asc'), limit(50))),
         getDocs(query(collection(db, 'contactMessages'), orderBy('createdAt', 'desc'), limit(50))),
       ]);
-
-      setPosts(
-        postsSnap.docs.map((d) => {
-          const data = d.data();
-          return {
-            id: d.id,
-            titleEn: String(data.titleEn || ''),
-            titleEs: String(data.titleEs || ''),
-            slug: String(data.slug || ''),
-            excerptEn: String(data.excerptEn || ''),
-            excerptEs: String(data.excerptEs || ''),
-            contentEn: String(data.contentEn || ''),
-            contentEs: String(data.contentEs || ''),
-            category: (data.category as AdminPost['category']) || 'Engineering',
-            tags: Array.isArray(data.tags) ? data.tags.map(String) : [],
-            readTimeMin: Number(data.readTimeMin || 4),
-            published: Boolean(data.published),
-            featured: Boolean(data.featured),
-          };
-        })
-      );
 
       setProjects(
         projSnap.docs.map((d) => {
@@ -224,94 +164,6 @@ export function AdminPage() {
   const showToast = (msg: string) => {
     setStatusNotice(msg);
     setTimeout(() => setStatusNotice(null), 4000);
-  };
-
-  const handleSeedPosts = async () => {
-    if (!user) return;
-    setBusy(true);
-    try {
-      for (const article of STARTER_BLOG_POSTS) {
-        const ref = doc(db, 'blogPosts', article.slug);
-        await setDoc(ref, {
-          ...article,
-          published: true,
-          authorId: user.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-      await loadAdminData();
-      showToast(language === 'es-MX' ? 'Artículos iniciales cargados.' : 'Starter articles loaded.');
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'blogPosts');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleSavePost = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!user) return;
-    setBusy(true);
-    const parsedTags = tagsText
-      .split(',')
-      .map((s) => s.trim().slice(0, 40))
-      .filter(Boolean)
-      .slice(0, 6);
-    const cleanSlug = slugify(postForm.slug || postForm.titleEn) || `post-${Date.now()}`;
-
-    const payload = {
-      titleEn: postForm.titleEn.trim().slice(0, 140),
-      titleEs: postForm.titleEs.trim().slice(0, 140),
-      slug: cleanSlug,
-      excerptEn: postForm.excerptEn.trim().slice(0, 320),
-      excerptEs: postForm.excerptEs.trim().slice(0, 320),
-      contentEn: postForm.contentEn.trim().slice(0, 20000),
-      contentEs: postForm.contentEs.trim().slice(0, 20000),
-      category: postForm.category,
-      tags: parsedTags.length > 0 ? parsedTags : ['Engineering'],
-      readTimeMin: Math.max(1, Math.min(60, Number(postForm.readTimeMin) || 4)),
-      published: Boolean(postForm.published),
-      featured: Boolean(postForm.featured),
-    };
-
-    try {
-      if (editingPostId) {
-        await updateDoc(doc(db, 'blogPosts', editingPostId), {
-          ...payload,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await addDoc(collection(db, 'blogPosts'), {
-          ...payload,
-          authorId: user.uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
-      setEditingPostId(null);
-      setPostForm(EMPTY_POST);
-      setTagsText('Engineering');
-      await loadAdminData();
-      showToast(language === 'es-MX' ? 'Artículo guardado.' : 'Article saved.');
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'blogPosts');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleDeletePost = async (id: string) => {
-    setBusy(true);
-    try {
-      await deleteDoc(doc(db, 'blogPosts', id));
-      await loadAdminData();
-      showToast(language === 'es-MX' ? 'Artículo eliminado.' : 'Article deleted.');
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `blogPosts/${id}`);
-    } finally {
-      setBusy(false);
-    }
   };
 
   const handleSaveProject = async (e: FormEvent) => {
@@ -495,11 +347,8 @@ export function AdminPage() {
         </div>
       )}
 
-      <Tabs defaultValue="posts">
+      <Tabs defaultValue="projects">
         <TabsList>
-          <TabsTrigger value="posts">
-            {t.admin.tabs.posts} ({posts.length})
-          </TabsTrigger>
           <TabsTrigger value="projects">
             {t.admin.tabs.projects} ({projects.length})
           </TabsTrigger>
@@ -508,206 +357,6 @@ export function AdminPage() {
           </TabsTrigger>
           <TabsTrigger value="settings">{t.admin.tabs.settings}</TabsTrigger>
         </TabsList>
-
-        {/* BLOG POSTS TAB */}
-        <TabsContent value="posts" className="space-y-6">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <form
-              onSubmit={handleSavePost}
-              className="lg:col-span-6 surface-panel p-6 space-y-4"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-bold text-primary-ink">
-                  {editingPostId ? t.admin.editPost : t.admin.newPost}
-                </h2>
-                {editingPostId && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setEditingPostId(null);
-                      setPostForm(EMPTY_POST);
-                    }}
-                  >
-                    Cancel
-                  </Button>
-                )}
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Input
-                  value={postForm.titleEn}
-                  onChange={(e) => setPostForm({ ...postForm, titleEn: e.target.value })}
-                  placeholder="Title (English)"
-                  minLength={2}
-                  maxLength={140}
-                  required
-                />
-                <Input
-                  value={postForm.titleEs}
-                  onChange={(e) => setPostForm({ ...postForm, titleEs: e.target.value })}
-                  placeholder="Título (Español MX)"
-                  minLength={2}
-                  maxLength={140}
-                  required
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <Input
-                  value={postForm.slug}
-                  onChange={(e) => setPostForm({ ...postForm, slug: e.target.value })}
-                  placeholder="url-slug"
-                  maxLength={100}
-                />
-                <select
-                  value={postForm.category}
-                  onChange={(e) =>
-                    setPostForm({
-                      ...postForm,
-                      category: e.target.value as AdminPost['category'],
-                    })
-                  }
-                  className="h-11 rounded-xl border border-subtle-ink bg-[var(--surface-elevated)] px-3 text-xs font-semibold text-primary-ink"
-                >
-                  <option value="Engineering">Engineering</option>
-                  <option value="Rust & Systems">Rust & Systems</option>
-                  <option value="Android & Security">Android & Security</option>
-                  <option value="QA & Architecture">QA & Architecture</option>
-                  <option value="Music & Creative">Music & Creative</option>
-                </select>
-                <Input
-                  type="number"
-                  min={1}
-                  max={60}
-                  value={postForm.readTimeMin}
-                  onChange={(e) =>
-                    setPostForm({ ...postForm, readTimeMin: Number(e.target.value) })
-                  }
-                  placeholder="Minutes"
-                />
-              </div>
-
-              <Input
-                value={tagsText}
-                onChange={(e) => setTagsText(e.target.value)}
-                placeholder="Tags (comma-separated, e.g. Rust, Tauri 2)"
-              />
-
-              <Textarea
-                value={postForm.excerptEn}
-                onChange={(e) => setPostForm({ ...postForm, excerptEn: e.target.value })}
-                placeholder="Excerpt (English, min 10 chars)"
-                className="min-h-[72px]"
-                minLength={10}
-                maxLength={320}
-                required
-              />
-              <Textarea
-                value={postForm.excerptEs}
-                onChange={(e) => setPostForm({ ...postForm, excerptEs: e.target.value })}
-                placeholder="Resumen (Español MX, min 10 chars)"
-                className="min-h-[72px]"
-                minLength={10}
-                maxLength={320}
-                required
-              />
-
-              <Textarea
-                value={postForm.contentEn}
-                onChange={(e) => setPostForm({ ...postForm, contentEn: e.target.value })}
-                placeholder="Full Content (English, separate paragraphs with blank lines)"
-                minLength={10}
-                maxLength={20000}
-                required
-              />
-              <Textarea
-                value={postForm.contentEs}
-                onChange={(e) => setPostForm({ ...postForm, contentEs: e.target.value })}
-                placeholder="Contenido completo (Español MX, separa párrafos con línea en blanco)"
-                minLength={10}
-                maxLength={20000}
-                required
-              />
-
-              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-                <label className="inline-flex items-center gap-2 text-xs font-semibold text-primary-ink">
-                  <Switch
-                    checked={postForm.published}
-                    onCheckedChange={(checked) =>
-                      setPostForm({ ...postForm, published: checked })
-                    }
-                  />
-                  <span>{postForm.published ? t.admin.published : t.admin.draft}</span>
-                </label>
-
-                <Button type="submit" variant="crystal" disabled={busy}>
-                  <Plus className="h-4 w-4" />
-                  <span>{t.admin.savePost}</span>
-                </Button>
-              </div>
-            </form>
-
-            <div className="lg:col-span-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <h3 className="font-display text-base font-bold text-primary-ink">
-                  {t.admin.tabs.posts}
-                </h3>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleSeedPosts}
-                  disabled={busy}
-                >
-                  <BookPlus className="h-3.5 w-3.5" />
-                  <span>{t.admin.seedPosts}</span>
-                </Button>
-              </div>
-
-              {posts.map((post) => (
-                <div
-                  key={post.id}
-                  className="surface-panel p-4 flex items-start justify-between gap-4"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <div className="text-xs text-muted-ink">
-                      {post.category} · {post.published ? t.admin.published : t.admin.draft}
-                    </div>
-                    <div className="font-display font-bold text-primary-ink truncate">
-                      {language === 'es-MX' ? post.titleEs : post.titleEn}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => {
-                        setEditingPostId(post.id);
-                        setPostForm({ ...post });
-                        setTagsText(post.tags.join(', '));
-                      }}
-                      aria-label="Edit post"
-                    >
-                      <Edit3 className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="icon"
-                      onClick={() => handleDeletePost(post.id)}
-                      aria-label="Delete post"
-                    >
-                      <Trash2 className="h-4 w-4 text-rose-500" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </TabsContent>
 
         {/* CUSTOM PROJECTS TAB */}
         <TabsContent value="projects" className="space-y-6">

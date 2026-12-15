@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Code2, Cpu, ExternalLink, GitFork, Search, ShieldCheck, Smartphone, Star } from 'lucide-react';
+import { Code2, Cpu, ExternalLink, GitFork, ShieldCheck, Smartphone, Star } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
@@ -10,12 +10,10 @@ import {
 } from '../data/portfolioData';
 import { db } from '../lib/firebase';
 import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
-import { cn, formatDate, isSafeUrl } from '../lib/utils';
+import { formatDate, isSafeUrl } from '../lib/utils';
 import { AudioVisualizerCanvas } from './AudioVisualizerCanvas';
 import { Button } from './ui/button';
 import { CrystalIconTile } from './ui/CrystalIconTile';
-import { Input } from './ui/controls';
-import { GlassSegmentedTabs } from './ui/GlassSegmentedTabs';
 import {
   Dialog,
   DialogContent,
@@ -46,22 +44,12 @@ interface GitHubProfile {
   htmlUrl: string;
 }
 
-type CategoryFilter = 'all' | ProjectCategory;
-
 export function ProjectsPage() {
   const { t, language, surfaceTheme } = useApp();
   const archMotion = getArchitectureMotion(surfaceTheme);
   const frameTransition = getFrameLayoutTransition(surfaceTheme);
-  const isLiquid = surfaceTheme === 'liquid-glass';
-  const isCrystal = surfaceTheme === 'expressive-crystal';
 
-  const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('all');
-  const [languageFilter, setLanguageFilter] = useState<string>('all');
   const [selectedProject, setSelectedProject] = useState<FlagshipProject | null>(null);
-  const [lightboxImage, setLightboxImage] = useState<{ src: string; caption: string } | null>(
-    null
-  );
 
   const [customProjects, setCustomProjects] = useState<FlagshipProject[]>([]);
   const [githubRepos, setGithubRepos] = useState<GitHubRepo[]>([]);
@@ -144,60 +132,10 @@ export function ProjectsPage() {
     [customProjects]
   );
 
-  const availableLanguages = useMemo(() => {
-    const langs = new Set<string>();
-    allFlagship.forEach((p) => {
-      p.stack.forEach((item) => {
-        if (['TypeScript', 'Rust', 'Kotlin', 'JavaScript', 'Python', 'Java', 'C#', 'SQL'].includes(item)) {
-          langs.add(item);
-        }
-      });
-    });
-    githubRepos.forEach((r) => {
-      if (r.language) langs.add(r.language);
-    });
-    return Array.from(langs).sort();
-  }, [allFlagship, githubRepos]);
-
-  const filteredFlagship = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return allFlagship.filter((proj) => {
-      if (categoryFilter !== 'all' && proj.category !== categoryFilter) return false;
-      if (
-        languageFilter !== 'all' &&
-        !proj.stack.some((s) => s.toLowerCase() === languageFilter.toLowerCase())
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      const text = `${proj.title} ${proj.subtitleEn} ${proj.subtitleEs} ${proj.descriptionEn} ${proj.descriptionEs} ${proj.stack.join(' ')}`.toLowerCase();
-      return text.includes(q);
-    });
-  }, [allFlagship, categoryFilter, languageFilter, searchQuery]);
-
-  const filteredGithubRepos = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return githubRepos.filter((repo) => {
-      if (repo.name.toLowerCase() === 'sistema-souvenirs') return false;
-      if (
-        languageFilter !== 'all' &&
-        (repo.language || '').toLowerCase() !== languageFilter.toLowerCase()
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      const text = `${repo.name} ${repo.description || ''} ${repo.language || ''} ${repo.topics.join(' ')}`.toLowerCase();
-      return text.includes(q);
-    });
-  }, [githubRepos, languageFilter, searchQuery]);
-
-  const categoryButtons: { id: CategoryFilter; label: string }[] = [
-    { id: 'all', label: t.projects.categories.all },
-    { id: 'Full Stack & Web', label: t.projects.categories.fullstack },
-    { id: 'Android & Mobile', label: t.projects.categories.android },
-    { id: 'Rust & Desktop', label: t.projects.categories.rust },
-    { id: 'QA & Automation', label: t.projects.categories.qa },
-  ];
+  const visibleGithubRepos = useMemo(
+    () => githubRepos.filter((repo) => repo.name.toLowerCase() !== 'sistema-souvenirs'),
+    [githubRepos]
+  );
 
   return (
     <div className="space-y-12 pb-16 pt-8 sm:pt-12">
@@ -228,83 +166,19 @@ export function ProjectsPage() {
         )}
       </section>
 
-      {/* Filtering System: Floating Detached Glass Capsule Island */}
-      <section
-        className={cn(
-          'transition-all duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
-          isLiquid
-            ? 'rounded-3xl lg:rounded-full surface-control-layer liquid-lens-capsule p-2.5 sm:px-4 sm:py-2.5'
-            : 'surface-panel p-4 sm:p-5'
-        )}
-      >
-        <div className="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
-          {/* Category Filter Bar */}
-          <GlassSegmentedTabs
-            ariaLabel={t.projects.title}
-            layoutId="projects-category-tab"
-            value={categoryFilter}
-            onChange={setCategoryFilter}
-            items={categoryButtons}
-            embedded={isLiquid}
-          />
-
-          {/* Search & Language Filter */}
-          <div className="flex flex-col sm:flex-row gap-2.5">
-            <div className="relative min-w-[220px]">
-              <Search className="h-4 w-4 text-muted-ink absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t.projects.searchPlaceholder}
-                className={cn('pl-10 h-10', (isLiquid || isCrystal) && 'rounded-full')}
-                aria-label={t.projects.searchPlaceholder}
-              />
-            </div>
-
-            <select
-              value={languageFilter}
-              onChange={(e) => setLanguageFilter(e.target.value)}
-              aria-label={t.projects.languageFilterAll}
-              className={cn(
-                'h-10 border border-subtle-ink bg-[var(--surface-elevated)] px-3.5 text-xs font-semibold text-primary-ink transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] cursor-pointer',
-                isLiquid || isCrystal ? 'rounded-full' : 'rounded-xl'
-              )}
-            >
-              <option value="all">{t.projects.languageFilterAll}</option>
-              {availableLanguages.map((lang) => (
-                <option key={lang} value={lang}>
-                  {lang}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </section>
-
       {/* Flagship Case Studies with smooth <= 0.3s ease-out / M3E spring resize */}
       <motion.section layout transition={frameTransition} className="space-y-6">
         <h2 className="font-display text-2xl font-bold text-primary-ink">
           {t.projects.featuredHeading}
         </h2>
 
-        {filteredFlagship.length === 0 ? (
-          <motion.div
-            layout
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={frameTransition}
-            className="surface-panel p-8 text-center text-sm text-secondary-ink"
-          >
-            {t.projects.githubEmpty}
-          </motion.div>
-        ) : (
-          <motion.div
-            layout
-            transition={frameTransition}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-          >
-            <AnimatePresence mode="popLayout">
-              {filteredFlagship.map((proj, idx) => {
+        <motion.div
+          layout
+          transition={frameTransition}
+          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        >
+          <AnimatePresence mode="popLayout">
+            {allFlagship.map((proj, idx) => {
                 const CategoryIcon =
                   proj.category === 'Android & Mobile'
                     ? Smartphone
@@ -366,36 +240,6 @@ export function ProjectsPage() {
                       {language === 'es-MX' ? proj.descriptionEs : proj.descriptionEn}
                     </p>
 
-                    {/* Real AetherFiles Expressive Crystal Gallery Strip */}
-                    {proj.screenshots && proj.screenshots.length > 0 && (
-                      <div className="space-y-2 pt-1">
-                        <div className="text-xs font-semibold text-muted-ink">
-                          {t.projects.galleryLabel}
-                        </div>
-                        <div className="grid grid-cols-4 gap-2.5">
-                          {proj.screenshots.map((shot) => {
-                            const caption =
-                              language === 'es-MX' ? shot.captionEs : shot.captionEn;
-                            return (
-                              <button
-                                key={shot.src}
-                                type="button"
-                                onClick={() => setLightboxImage({ src: shot.src, caption })}
-                                className="rounded-xl overflow-hidden border border-subtle-ink aspect-[9/16] bg-slate-900/10 hover:ring-2 hover:ring-[var(--accent-primary)] transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer"
-                              >
-                                <img
-                                  src={shot.src}
-                                  alt={caption}
-                                  referrerPolicy="no-referrer"
-                                  className="h-full w-full object-cover"
-                                />
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    )}
-
                     {/* Interactive Audio Visualizer Demo inside Visualizer App */}
                     {proj.hasInteractiveVisualizer && <AudioVisualizerCanvas />}
                   </div>
@@ -420,7 +264,6 @@ export function ProjectsPage() {
               })}
             </AnimatePresence>
           </motion.div>
-        )}
       </motion.section>
 
       {/* Auto-Fetched GitHub Repositories with smooth <= 0.3s ease-out / M3E spring resize */}
@@ -444,7 +287,7 @@ export function ProjectsPage() {
           <div className="surface-panel p-8 text-sm text-secondary-ink">
             {t.projects.githubLoading}
           </div>
-        ) : filteredGithubRepos.length === 0 ? (
+        ) : visibleGithubRepos.length === 0 ? (
           <motion.div
             layout
             transition={frameTransition}
@@ -459,7 +302,7 @@ export function ProjectsPage() {
             className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
           >
             <AnimatePresence mode="popLayout">
-              {filteredGithubRepos.map((repo, idx) => (
+              {visibleGithubRepos.map((repo, idx) => (
                 <motion.a
                   key={repo.id}
                   layout
@@ -590,31 +433,6 @@ export function ProjectsPage() {
                   </Button>
                 </div>
               )}
-            </div>
-          </DialogContent>
-        )}
-      </Dialog>
-
-      {/* Screenshot Lightbox Dialog */}
-      <Dialog
-        open={Boolean(lightboxImage)}
-        onOpenChange={(open) => {
-          if (!open) setLightboxImage(null);
-        }}
-      >
-        {lightboxImage && (
-          <DialogContent className="max-w-md p-4 sm:p-6">
-            <DialogHeader>
-              <DialogTitle className="text-base sm:text-lg">AetherFiles</DialogTitle>
-              <DialogDescription>{lightboxImage.caption}</DialogDescription>
-            </DialogHeader>
-            <div className="mt-4 rounded-2xl overflow-hidden border border-subtle-ink">
-              <img
-                src={lightboxImage.src}
-                alt={lightboxImage.caption}
-                referrerPolicy="no-referrer"
-                className="w-full h-auto object-contain max-h-[70vh]"
-              />
             </div>
           </DialogContent>
         )}

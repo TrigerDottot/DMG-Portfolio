@@ -18,7 +18,6 @@ export interface FlagshipProject {
   highlightsEs: string[];
   stack: string[];
   githubUrl: string;
-  screenshots?: { src: string; captionEn: string; captionEs: string }[];
   hasInteractiveVisualizer?: boolean;
 }
 
@@ -61,28 +60,6 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'OkHttp',
     ],
     githubUrl: 'https://github.com/TrigerDottot/AetherFiles',
-    screenshots: [
-      {
-        src: '/assets/aistudio/expressive-crystal-sample_01fffca4.jpeg',
-        captionEn: 'Expressive Crystal Theme Studio & Live Surface Controls',
-        captionEs: 'Estudio de Temas Expressive Crystal y Controles en Vivo',
-      },
-      {
-        src: '/assets/aistudio/Gemini_Generated_Image_8f7em18f7em18f7e_e6579322.jpeg',
-        captionEn: 'All Indexed Workspace & Incremental File Search',
-        captionEs: 'Espacio Indexado e Indexación Incremental de Archivos',
-      },
-      {
-        src: '/assets/aistudio/Gemini_Generated_Image_78gwch78gwch78gw_334fbf75.jpeg',
-        captionEn: 'Cloud Sync, Encrypted LAN E2EE & DLNA Media Server',
-        captionEs: 'Sincronización en Nube, Transferencia LAN E2EE y Servidor DLNA',
-      },
-      {
-        src: '/assets/aistudio/Gemini_Generated_Image_80hijp80hijp80hi_4455e706.jpeg',
-        captionEn: 'Storage Telemetry & I/O Throughput Dashboard',
-        captionEs: 'Telemetría de Almacenamiento y Rendimiento I/O en Tiempo Vivo',
-      },
-    ],
   },
   {
     id: 'visualizer-app',
@@ -244,67 +221,5 @@ export const SKILL_GROUPS: SkillGroup[] = [
       { name: 'Selenium', roleEn: 'Automated browser regression', roleEs: 'Automatización E2E en navegador' },
       { name: 'Postman & Thunder Client', roleEn: 'API verification & contract suites', roleEs: 'Validación y suites de APIs' },
     ],
-  },
-];
-
-export interface StarterArticle {
-  slug: string;
-  titleEn: string;
-  titleEs: string;
-  excerptEn: string;
-  excerptEs: string;
-  contentEn: string;
-  contentEs: string;
-  category: 'Engineering' | 'Rust & Systems' | 'Android & Security' | 'QA & Architecture' | 'Music & Creative';
-  tags: string[];
-  readTimeMin: number;
-  featured: boolean;
-}
-
-export const STARTER_BLOG_POSTS: StarterArticle[] = [
-  {
-    slug: 'designing-expressive-crystal-ui-across-android-and-web',
-    titleEn: 'Bringing Expressive Crystal from Jetpack Compose to the Web',
-    titleEs: 'Llevando Expressive Crystal de Jetpack Compose a la Web',
-    excerptEn:
-      'How the translucent slate-cobalt surfaces I designed for AetherFiles translated into CSS tokens, backdrop saturation, and accessible contrast on React.',
-    excerptEs:
-      'Cómo las superficies translúcidas cobalto-pizarra que diseñé para AetherFiles se tradujeron en tokens CSS, saturación de fondo y contraste accesible en React.',
-    contentEn: `When designing AetherFiles on Android with Jetpack Compose and Material 3, I wanted a visual language that felt tactile without obscuring file metadata or storage telemetry. That led to Expressive Crystal: soft glacial background gradients paired with high-clarity frosted panels, crisp specular top rims, and deep slate-cobalt primary actions.\n\nTranslating that surface system to React and Tailwind CSS v4 required separating surface architecture from text contrast. Rather than hardcoding light or dark classes inside components, every panel reads semantic CSS variables (--surface-bg, --surface-border, --surface-blur) driven by the active theme attribute and the .dark root class.\n\nCrucially, translucency only works when control layers stay restrained and content remains readable. Following WCAG AA ratios and honoring prefers-reduced-transparency ensures the crystal aesthetic stays crisp on every screen.`,
-    contentEs: `Al diseñar AetherFiles en Android con Jetpack Compose y Material 3, buscaba un lenguaje visual táctil que nunca sacrificara la legibilidad de los archivos ni la telemetría de almacenamiento. Así nació Expressive Crystal: fondos glaciares suaves combinados con paneles translúcidos nítidos, bordes especulares y botones principales en cobalto-pizarra.\n\nLlevar ese sistema de superficies a React y Tailwind CSS v4 implicó desacoplar el material visual del contraste tipográfico. En lugar de fijar colores dentro de cada componente, cada tarjeta consume variables CSS semánticas (--surface-bg, --surface-border, --surface-blur) controladas por el tema activo y la clase .dark.\n\nLa transparencia solo funciona cuando la jerarquía se mantiene limpia y el texto conserva contraste WCAG AA, respetando además prefers-reduced-transparency en cualquier dispositivo.`,
-    category: 'Engineering',
-    tags: ['Design Systems', 'Material 3', 'Tailwind v4'],
-    readTimeMin: 4,
-    featured: true,
-  },
-  {
-    slug: 'why-rust-and-tauri-2-click-for-desktop-audio-tools',
-    titleEn: 'Why Rust & Tauri 2 Clicked for My Audio Visualization Studio',
-    titleEs: 'Por qué Rust y Tauri 2 Encajaron Perfecto en mi Estudio Visual Musical',
-    excerptEn:
-      'Pairing React Canvas 2D previews with a Rust backend and FFmpeg pipeline—lessons from shipping Visualizer App.',
-    excerptEs:
-      'Combinando vistas previas en Canvas 2D con un backend en Rust y exportación FFmpeg: aprendizajes construyendo Visualizer App.',
-    contentEn: `As someone who produces R&B, trap, and house beats in my spare time, I wanted a desktop tool that could turn stems and mixes into reactive visuals without bloated render times.\n\nUsing Tauri 2 let me keep the creative timeline and Canvas 2D preview responsive in React + TypeScript while delegating heavy lifting—frame orchestration and FFmpeg H.264/AAC encoding—to Rust. Rust's strict ownership model forced clean boundaries between audio analysis buffers and disk export workers.\n\nThe deeper I go into Rust, the more I appreciate how fearless refactoring feels when the compiler catches concurrency and memory bugs before a single pixel renders.`,
-    contentEs: `Como productor de beats de R&B, trap y house en mi tiempo libre, quería una herramienta de escritorio capaz de convertir mezclas en visuales reactivos sin tiempos de renderizado pesados.\n\nUsar Tauri 2 me permitió mantener ágil la vista previa en Canvas 2D con React y TypeScript, delegando la parte pesada—orquestación de cuadros y codificación H.264/AAC con FFmpeg—a Rust. El modelo de ownership de Rust obliga a trazar fronteras muy claras entre los buffers de audio y los procesos de exportación.\n\nMientras más profundizo en Rust, más disfruto la confianza que da refactorizar sabiendo que el compilador atrapa errores de concurrencia antes de renderizar un solo cuadro.`,
-    category: 'Rust & Systems',
-    tags: ['Rust', 'Tauri 2', 'FFmpeg'],
-    readTimeMin: 5,
-    featured: true,
-  },
-  {
-    slug: 'hardware-backed-vaults-and-offline-first-android',
-    titleEn: 'Hardware-Backed AES-256-GCM Vaults & Offline-First Indexing',
-    titleEs: 'Bóvedas AES-256-GCM por Hardware e Indexación Offline-First',
-    excerptEn:
-      'Architecting biometric encryption with Android Keystore, Room incremental indexing, and encrypted LAN P2P transfers.',
-    excerptEs:
-      'Arquitectura de cifrado biométrico con Android Keystore, indexación incremental en Room y transferencias P2P cifradas en red local.',
-    contentEn: `An encrypted file manager is only trustworthy if keys never leave secure hardware and local metadata stays responsive even with hundreds of media files.\n\nIn AetherFiles, vault keys are bound inside Android Keystore and unlocked via BiometricPrompt before decrypting streams with AES-256-GCM. Meanwhile, Room indexes file metadata incrementally in background WorkManager jobs so search and filters respond instantaneously offline.\n\nAdding mDNS peer discovery for encrypted LAN E2EE transfers meant devices on the same Wi-Fi can exchange files directly without touching an external cloud server.`,
-    contentEs: `Un gestor de archivos cifrado solo inspira confianza si las llaves nunca abandonan el hardware seguro y la búsqueda local responde al instante incluso con cientos de archivos.\n\nEn AetherFiles, las llaves de la bóveda viven en Android Keystore y se desbloquean mediante BiometricPrompt antes de descifrar flujos con AES-256-GCM. Al mismo tiempo, Room indexa metadatos de forma incremental mediante WorkManager para que los filtros funcionen sin conexión.\n\nSumar descubrimiento mDNS para transferencias P2P cifradas en red local permite compartir archivos entre dispositivos en el mismo Wi-Fi sin pasar por servidores externos.`,
-    category: 'Android & Security',
-    tags: ['Kotlin', 'AES-256-GCM', 'Room'],
-    readTimeMin: 6,
-    featured: false,
   },
 ];

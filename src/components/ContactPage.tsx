@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, Eye, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Eye, Mail, MapPin, Send } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
@@ -11,7 +11,6 @@ import { Input, Textarea } from './ui/controls';
 
 // Char-code assembly prevents plain HTML scraping of contact details
 const EMAIL_CODES = [101, 100, 105, 101, 103, 111, 49, 49, 56, 64, 103, 109, 97, 105, 108, 46, 99, 111, 109];
-const PHONE_CODES = [43, 53, 50, 32, 54, 54, 50, 32, 49, 54, 56, 32, 54, 56, 55, 54];
 
 function decodeChars(codes: number[]): string {
   return String.fromCharCode(...codes);
@@ -33,7 +32,6 @@ export function ContactPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const directEmail = revealed ? decodeChars(EMAIL_CODES) : 'ed•••••@gmail.com';
-  const directPhone = revealed ? decodeChars(PHONE_CODES) : '+52 662 ••• ••76';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -152,18 +150,6 @@ export function ContactPage() {
                 ) : (
                   <span className="font-mono text-secondary-ink">{directEmail}</span>
                 )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <CrystalIconTile size="sm" tone="coral">
-                <Phone className="h-4 w-4" />
-              </CrystalIconTile>
-              <div>
-                <div className="text-xs text-muted-ink">{t.contact.phoneLabel}</div>
-                <span className="font-mono text-secondary-ink tabular-nums">
-                  {directPhone}
-                </span>
               </div>
             </div>
 
