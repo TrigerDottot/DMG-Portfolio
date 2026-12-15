@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "BlogPost": {
+      "title": "BlogPost",
+      "description": "Bilingual technical blog article authored by the portfolio owner.",
+      "type": "object",
+      "properties": {
+        "titleEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "titleEs": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9-]+$" },
+        "excerptEn": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "excerptEs": { "type": "string", "minLength": 10, "maxLength": 320 },
+        "contentEn": { "type": "string", "minLength": 10, "maxLength": 20000 },
+        "contentEs": { "type": "string", "minLength": 10, "maxLength": 20000 },
+        "category": {
+          "type": "string",
+          "enum": ["Engineering", "Rust & Systems", "Android & Security", "QA & Architecture", "Music & Creative"]
+        },
+        "tags": { "type": "array" },
+        "readTimeMin": { "type": "number" },
+        "published": { "type": "boolean" },
+        "featured": { "type": "boolean" },
+        "authorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "titleEn",
+        "titleEs",
+        "slug",
+        "excerptEn",
+        "excerptEs",
+        "contentEn",
+        "contentEs",
+        "category",
+        "tags",
+        "readTimeMin",
+        "published",
+        "featured",
+        "authorId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Curated software engineering project managed in the portfolio CMS.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "repoName": { "type": "string", "maxLength": 100 },
+        "subtitleEn": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "subtitleEs": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "descriptionEn": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "descriptionEs": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "category": {
+          "type": "string",
+          "enum": ["Full Stack & Web", "Android & Mobile", "Rust & Desktop", "QA & Automation"]
+        },
+        "stack": { "type": "array" },
+        "highlightsEn": { "type": "array" },
+        "highlightsEs": { "type": "array" },
+        "githubUrl": { "type": "string", "maxLength": 300 },
+        "demoUrl": { "type": "string", "maxLength": 300 },
+        "featured": { "type": "boolean" },
+        "displayOrder": { "type": "number" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "repoName",
+        "subtitleEn",
+        "subtitleEs",
+        "descriptionEn",
+        "descriptionEs",
+        "category",
+        "stack",
+        "highlightsEn",
+        "highlightsEs",
+        "githubUrl",
+        "demoUrl",
+        "featured",
+        "displayOrder",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Inbound message submitted through the portfolio contact page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 4000 },
+        "language": { "type": "string", "enum": ["en", "es-MX"] },
+        "status": { "type": "string", "enum": ["new", "read", "archived"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "language", "status", "createdAt"]
+    },
+    "SiteSetting": {
+      "title": "SiteSetting",
+      "description": "Global portfolio configuration and editable profile copy.",
+      "type": "object",
+      "properties": {
+        "availabilityEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "availabilityEs": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "headlineEn": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "headlineEs": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "bioEn": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "bioEs": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "devtoolsGuardEnabled": { "type": "boolean" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "availabilityEn",
+        "availabilityEs",
+        "headlineEn",
+        "headlineEs",
+        "bioEn",
+        "bioEs",
+        "devtoolsGuardEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Verified administrator record for portfolio CMS access.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/blogPosts/{postId}": {
+      "schema": { "$ref": "#/entities/BlogPost" },
+      "description": "Published and draft bilingual blog articles."
+    },
+    "/portfolioProjects/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Admin-curated portfolio project entries."
+    },
+    "/contactMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Private visitor inquiries readable only by administrators."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSetting" },
+      "description": "Global site profile and security guard configuration."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Administrator registry keyed by Firebase Auth UID."
+    }
+  }
+}

@@ -1,0 +1,213 @@
+import { useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { useApp } from '../context/AppContext';
+import { SKILL_GROUPS } from '../data/portfolioData';
+import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
+import { GlassSegmentedTabs } from './ui/GlassSegmentedTabs';
+
+export function AboutPage() {
+  const { t, language, surfaceTheme } = useApp();
+  const [activeSkillGroup, setActiveSkillGroup] = useState<string>(SKILL_GROUPS[0].id);
+  const archMotion = getArchitectureMotion(surfaceTheme);
+  const frameTransition = getFrameLayoutTransition(surfaceTheme);
+
+  const selectedGroup =
+    SKILL_GROUPS.find((g) => g.id === activeSkillGroup) || SKILL_GROUPS[0];
+
+  return (
+    <div className="space-y-14 pb-16 pt-8 sm:pt-12">
+      {/* Header */}
+      <section className="max-w-3xl space-y-4">
+        <p className="text-xs sm:text-sm font-medium text-accent-ink">
+          Diego Martinez — Hermosillo, Sonora, Mexico
+        </p>
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-primary-ink">
+          {t.about.title}
+        </h1>
+        <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
+          {t.about.subtitle}
+        </p>
+      </section>
+
+      {/* Story + Value Grid */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="lg:col-span-6 surface-panel p-6 sm:p-8 space-y-5">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-primary-ink">
+            {t.about.storyHeading}
+          </h2>
+          <div className="space-y-4 text-sm sm:text-base text-secondary-ink leading-relaxed">
+            {t.about.storyParagraphs.map((para, idx) => (
+              <p key={idx}>{para}</p>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 space-y-4">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-primary-ink px-1">
+            {t.about.valueHeading}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {t.about.values.map((val, idx) => (
+              <motion.div
+                key={val.title}
+                variants={archMotion.cardVariants}
+                initial="initial"
+                animate="animate"
+                transition={archMotion.cardTransition(idx)}
+                className="surface-panel p-5 space-y-2"
+              >
+                <h3 className="font-display text-base font-bold text-primary-ink">
+                  {val.title}
+                </h3>
+                <p className="text-sm text-secondary-ink leading-relaxed">{val.detail}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Experience & Capabilities (Explicitly Non-Timeline Role Cards) */}
+      <section className="space-y-6">
+        <div className="space-y-1">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-primary-ink">
+            {t.about.experienceHeading}
+          </h2>
+          <p className="text-sm text-secondary-ink">{t.about.experienceNote}</p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {t.about.roles.map((role, idx) => (
+            <motion.article
+              key={role.org}
+              variants={archMotion.cardVariants}
+              initial="initial"
+              animate="animate"
+              transition={archMotion.cardTransition(idx)}
+              className="surface-panel p-6 flex flex-col gap-4"
+            >
+              <div className="space-y-1">
+                <div className="text-xs font-medium text-accent-ink">{role.mode}</div>
+                <h3 className="font-display text-lg font-bold text-primary-ink">
+                  {role.title}
+                </h3>
+                <div className="text-sm font-semibold text-secondary-ink">{role.org}</div>
+              </div>
+              <ul className="space-y-2.5 text-sm text-secondary-ink leading-relaxed border-t border-subtle-ink pt-4">
+                {role.bullets.map((bullet, bIdx) => (
+                  <li key={bIdx} className="flex items-start gap-2.5">
+                    <span
+                      aria-hidden="true"
+                      className="mt-2 h-1.5 w-1.5 rounded-full shrink-0 bg-[var(--accent-primary)]"
+                    />
+                    <span>{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive Technical Stack with Smooth Frame Resizing */}
+      <motion.section
+        layout
+        transition={frameTransition}
+        className="surface-panel p-6 sm:p-8 space-y-6"
+      >
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-primary-ink">
+              {t.about.skillsHeading}
+            </h2>
+            <p className="text-sm text-secondary-ink">{t.about.skillsSubtitle}</p>
+          </div>
+
+          <GlassSegmentedTabs
+            ariaLabel={t.about.skillsHeading}
+            layoutId="about-skill-tab"
+            value={selectedGroup.id}
+            onChange={setActiveSkillGroup}
+            items={SKILL_GROUPS.map((group) => ({
+              id: group.id,
+              label: language === 'es-MX' ? group.labelEs : group.labelEn,
+            }))}
+          />
+        </div>
+
+        <p className="text-sm text-secondary-ink">
+          {language === 'es-MX' ? selectedGroup.summaryEs : selectedGroup.summaryEn}
+        </p>
+
+        <motion.div
+          layout
+          transition={frameTransition}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+        >
+          <AnimatePresence mode="popLayout">
+            {selectedGroup.items.map((skill, idx) => (
+              <motion.div
+                key={`${selectedGroup.id}-${skill.name}`}
+                layout
+                variants={archMotion.cardVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={archMotion.cardTransition(idx)}
+                className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-1"
+              >
+                <div className="font-mono text-sm font-semibold text-primary-ink">
+                  {skill.name}
+                </div>
+                <div className="text-xs text-secondary-ink leading-snug">
+                  {language === 'es-MX' ? skill.roleEs : skill.roleEn}
+                </div>
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </motion.section>
+
+      {/* Education & Beyond the Code */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="lg:col-span-5 surface-panel p-6 sm:p-8 space-y-5">
+          <h2 className="font-display text-xl sm:text-2xl font-bold text-primary-ink">
+            {t.about.educationHeading}
+          </h2>
+          <div className="space-y-5 divide-y divide-[var(--surface-border-subtle)]">
+            {t.about.education.map((edu, idx) => (
+              <div key={edu.degree} className={idx > 0 ? 'pt-5 space-y-1' : 'space-y-1'}>
+                <h3 className="font-display text-base font-bold text-primary-ink">
+                  {edu.degree}
+                </h3>
+                <div className="text-sm font-medium text-accent-ink">{edu.school}</div>
+                <p className="text-sm text-secondary-ink leading-relaxed">{edu.focus}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-7 surface-panel p-6 sm:p-8 space-y-5">
+          <div className="space-y-1">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-primary-ink">
+              {t.about.beyondHeading}
+            </h2>
+            <p className="text-sm text-secondary-ink">{t.about.beyondCopy}</p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
+            {t.about.beyondItems.map((item) => (
+              <div
+                key={item.title}
+                className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-2"
+              >
+                <h3 className="font-display text-sm font-bold text-primary-ink">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-secondary-ink leading-relaxed">{item.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

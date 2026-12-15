@@ -1,0 +1,244 @@
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
+import {
+  auth,
+  db,
+  googleProvider,
+  isBootstrappedAdmin,
+  OperationType,
+  handleFirestoreError,
+} from '../lib/firebase';
+import { TRANSLATIONS, type Language, type SurfaceTheme, type Translations } from '../lib/i18n';
+
+export type PageId = 'home' | 'about' | 'projects' | 'blog' | 'contact' | 'admin';
+export type ColorMode = 'light' | 'dark';
+
+export interface SiteSettings {
+  availabilityEn: string;
+  availabilityEs: string;
+  headlineEn: string;
+  headlineEs: string;
+  bioEn: string;
+  bioEs: string;
+  devtoolsGuardEnabled: boolean;
+}
+
+const DEFAULT_SETTINGS: SiteSettings = {
+  availabilityEn: 'Open to Full Stack, Android & QA Roles (Remote, Hybrid, or Relocation)',
+  availabilityEs: 'Disponible para roles Full Stack, Android y QA (Remoto, Híbrido o Reubicación)',
+  headlineEn: TRANSLATIONS.en.hero.headline,
+  headlineEs: TRANSLATIONS['es-MX'].hero.headline,
+  bioEn: TRANSLATIONS.en.hero.lead,
+  bioEs: TRANSLATIONS['es-MX'].hero.lead,
+  devtoolsGuardEnabled: true,
+};
+
+interface AppContextValue {
+  surfaceTheme: SurfaceTheme;
+  setSurfaceTheme: (theme: SurfaceTheme) => void;
+  colorMode: ColorMode;
+  setColorMode: (mode: ColorMode) => void;
+  toggleColorMode: () => void;
+  language: Language;
+  setLanguage: (lang: Language) => void;
+  toggleLanguage: () => void;
+  t: Translations;
+  activePage: PageId;
+  navigate: (page: PageId) => void;
+  studioOpen: boolean;
+  setStudioOpen: (open: boolean) => void;
+  user: User | null;
+  authReady: boolean;
+  isAdmin: boolean;
+  signInAdmin: () => Promise<void>;
+  signOutAdmin: () => Promise<void>;
+  siteSettings: SiteSettings;
+  refreshSiteSettings: () => Promise<void>;
+  guardNoticeOpen: boolean;
+  setGuardNoticeOpen: (open: boolean) => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+function getInitialPage(): PageId {
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+  if (hash === 'about' || hash === 'projects' || hash === 'blog' || hash === 'contact' || hash === 'admin') {
+    return hash;
+  }
+  return 'home';
+}
+
+export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [surfaceTheme, setSurfaceThemeState] = useState<SurfaceTheme>(() => {
+    const saved = localStorage.getItem('dm_surface_theme');
+    if (
+      saved === 'expressive-crystal' ||
+      saved === 'frosted-glass' ||
+      saved === 'liquid-glass' ||
+      saved === 'm3-expressive'
+    ) {
+      return saved;
+    }
+    return 'expressive-crystal';
+  });
+
+  const [colorMode, setColorModeState] = useState<ColorMode>(() => {
+    const saved = localStorage.getItem('dm_color_mode');
+    if (saved === 'dark' || saved === 'light') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  });
+
+  const [language, setLanguageState] = useState<Language>(() => {
+    const saved = localStorage.getItem('dm_language');
+    return saved === 'es-MX' ? 'es-MX' : 'en';
+  });
+
+  const [activePage, setActivePage] = useState<PageId>(getInitialPage);
+  const [studioOpen, setStudioOpen] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [siteSettings, setSiteSettings] = useState<SiteSettings>(DEFAULT_SETTINGS);
+  const [guardNoticeOpen, setGuardNoticeOpen] = useState(false);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-surface', surfaceTheme);
+    localStorage.setItem('dm_surface_theme', surfaceTheme);
+  }, [surfaceTheme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (colorMode === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    localStorage.setItem('dm_color_mode', colorMode);
+  }, [colorMode]);
+
+  useEffect(() => {
+    document.documentElement.lang = language === 'es-MX' ? 'es-MX' : 'en';
+    localStorage.setItem('dm_language', language);
+  }, [language]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(getInitialPage());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const refreshSiteSettings = async () => {
+    try {
+      const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
+      if (snap.exists()) {
+        const data = snap.data();
+        setSiteSettings({
+          availabilityEn: String(data.availabilityEn || DEFAULT_SETTINGS.availabilityEn),
+          availabilityEs: String(data.availabilityEs || DEFAULT_SETTINGS.availabilityEs),
+          headlineEn: String(data.headlineEn || DEFAULT_SETTINGS.headlineEn),
+          headlineEs: String(data.headlineEs || DEFAULT_SETTINGS.headlineEs),
+          bioEn: String(data.bioEn || DEFAULT_SETTINGS.bioEn),
+          bioEs: String(data.bioEs || DEFAULT_SETTINGS.bioEs),
+          devtoolsGuardEnabled:
+            typeof data.devtoolsGuardEnabled === 'boolean' ? data.devtoolsGuardEnabled : true,
+        });
+      }
+    } catch {
+      // Fall back silently to defaults if settings doc has not been created yet
+    }
+  };
+
+  useEffect(() => {
+    void refreshSiteSettings();
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      if (currentUser && currentUser.emailVerified) {
+        if (isBootstrappedAdmin(currentUser.email)) {
+          setIsAdmin(true);
+        } else {
+          try {
+            const adminSnap = await getDoc(doc(db, 'admins', currentUser.uid));
+            setIsAdmin(adminSnap.exists());
+          } catch {
+            setIsAdmin(false);
+          }
+        }
+      } else {
+        setIsAdmin(false);
+      }
+      setAuthReady(true);
+    });
+    return unsubscribe;
+  }, []);
+
+  const navigate = (page: PageId) => {
+    setActivePage(page);
+    const targetHash = page === 'home' ? '' : `#${page}`;
+    if (window.location.hash !== targetHash) {
+      window.history.pushState(null, '', targetHash || '#home');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const signInAdmin = async () => {
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, 'auth/signInWithPopup');
+    }
+  };
+
+  const signOutAdmin = async () => {
+    await signOut(auth);
+  };
+
+  const setSurfaceTheme = (theme: SurfaceTheme) => setSurfaceThemeState(theme);
+  const setColorMode = (mode: ColorMode) => setColorModeState(mode);
+  const toggleColorMode = () => setColorModeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  const setLanguage = (lang: Language) => setLanguageState(lang);
+  const toggleLanguage = () => setLanguageState((prev) => (prev === 'en' ? 'es-MX' : 'en'));
+
+  return (
+    <AppContext.Provider
+      value={{
+        surfaceTheme,
+        setSurfaceTheme,
+        colorMode,
+        setColorMode,
+        toggleColorMode,
+        language,
+        setLanguage,
+        toggleLanguage,
+        t: TRANSLATIONS[language],
+        activePage,
+        navigate,
+        studioOpen,
+        setStudioOpen,
+        user,
+        authReady,
+        isAdmin,
+        signInAdmin,
+        signOutAdmin,
+        siteSettings,
+        refreshSiteSettings,
+        guardNoticeOpen,
+        setGuardNoticeOpen,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+}
+
+export function useApp() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error('useApp must be used inside AppProvider');
+  return ctx;
+}
