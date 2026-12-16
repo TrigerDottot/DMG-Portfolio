@@ -132,6 +132,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshSiteSettings = async () => {
+    if (!db) return;
     try {
       const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
       if (snap.exists()) {
@@ -157,18 +158,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    if (!auth) {
+      setUser(null);
+      setIsAdmin(false);
+      setAuthReady(true);
+      return;
+    }
+    const firestore = db;
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
       if (currentUser && currentUser.emailVerified) {
         if (isBootstrappedAdmin(currentUser.email)) {
           setIsAdmin(true);
-        } else {
+        } else if (firestore) {
           try {
-            const adminSnap = await getDoc(doc(db, 'admins', currentUser.uid));
+            const adminSnap = await getDoc(doc(firestore, 'admins', currentUser.uid));
             setIsAdmin(adminSnap.exists());
           } catch {
             setIsAdmin(false);
           }
+        } else {
+          setIsAdmin(false);
         }
       } else {
         setIsAdmin(false);
@@ -188,6 +198,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signInAdmin = async () => {
+    if (!auth) return;
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
@@ -196,6 +207,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const signOutAdmin = async () => {
+    if (!auth) return;
     await signOut(auth);
   };
 

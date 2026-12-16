@@ -3,7 +3,7 @@ import { CheckCircle2, ExternalLink, Eye, Mail, MapPin, Send } from 'lucide-reac
 import { AnimatePresence, motion } from 'motion/react';
 import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { db, handleFirestoreError, isFirebaseConfigured, OperationType } from '../lib/firebase';
 import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
 import { Button } from './ui/button';
 import { CrystalIconTile } from './ui/CrystalIconTile';
@@ -71,6 +71,15 @@ export function ContactPage() {
         language === 'es-MX'
           ? 'Tu mensaje debe tener al menos 10 caracteres.'
           : 'Your message must be at least 10 characters.'
+      );
+      return;
+    }
+
+    if (!isFirebaseConfigured || !db) {
+      setErrorMsg(
+        language === 'es-MX'
+          ? 'El formulario en la nube no está configurado en esta compilación estática. Usa el botón para revelar el correo directo.'
+          : 'Cloud messaging is not configured in this static build. Please reveal the direct email address on the left to reach out.'
       );
       return;
     }

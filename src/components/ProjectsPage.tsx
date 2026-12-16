@@ -59,29 +59,88 @@ export function ProjectsPage() {
   useEffect(() => {
     let cancelled = false;
 
+    async function fetchJsonIfAvailable<T>(url: string): Promise<T | null> {
+      try {
+        const res = await fetch(url);
+        const contentType = res.headers.get('content-type') || '';
+        if (!res.ok || !contentType.includes('application/json')) return null;
+        return (await res.json()) as T;
+      } catch {
+        return null;
+      }
+    }
+
     async function loadGithubAndCustom() {
       try {
-        const [reposRes, profileRes] = await Promise.all([
-          fetch('/api/github/repos'),
-          fetch('/api/github/profile'),
+        const [proxyRepos, proxyProfile] = await Promise.all([
+          fetchJsonIfAvailable<{ repos?: GitHubRepo[] }>('/api/github/repos'),
+          fetchJsonIfAvailable<{ profile?: GitHubProfile }>('/api/github/profile'),
         ]);
-        if (!cancelled && reposRes.ok) {
-          const payload = (await reposRes.json()) as { repos?: GitHubRepo[] };
-          if (Array.isArray(payload.repos)) {
-            setGithubRepos(payload.repos);
+
+        let resolvedRepos = Array.isArray(proxyRepos?.repos) ? proxyRepos.repos : null;
+        let resolvedProfile = proxyProfile?.profile ?? null;
+
+        // Static hosting fallback (e.g. GitHub Pages) when /api/github/* proxy is unavailable
+        if (!resolvedRepos || !resolvedProfile) {
+          const [directRepos, directProfile] = await Promise.all([
+            resolvedRepos
+              ? Promise.resolve(null)
+              : fetchJsonIfAvailable<Array<Record<string, unknown>>>(
+                  'https://api.github.com/users/TrigerDottot/repos?sort=updated&per_page=30'
+                ),
+            resolvedProfile
+              ? Promise.resolve(null)
+              : fetchJsonIfAvailable<Record<string, unknown>>(
+                  'https://api.github.com/users/TrigerDottot'
+                ),
+          ]);
+
+          if (!resolvedRepos && Array.isArray(directRepos)) {
+            resolvedRepos = directRepos
+              .filter(
+                (item) =>
+                  !item.archived &&
+                  String(item.name || '').toLowerCase() !== 'sistema-souvenirs'
+              )
+              .map((item) => ({
+                id: Number(item.id || 0),
+                name: String(item.name || ''),
+                fullName: String(item.full_name || ''),
+                description: item.description ? String(item.description) : null,
+                htmlUrl: String(item.html_url || ''),
+                homepage: item.homepage ? String(item.homepage) : null,
+                language: item.language ? String(item.language) : null,
+                topics: Array.isArray(item.topics) ? item.topics.map(String) : [],
+                stargazersCount: Number(item.stargazers_count || 0),
+                forksCount: Number(item.forks_count || 0),
+                updatedAt: String(item.updated_at || ''),
+                fork: Boolean(item.fork),
+              }));
+          }
+
+          if (!resolvedProfile && directProfile && directProfile.login) {
+            resolvedProfile = {
+              login: String(directProfile.login || 'TrigerDottot'),
+              publicRepos: Number(directProfile.public_repos || 0),
+              followers: Number(directProfile.followers || 0),
+              htmlUrl: String(directProfile.html_url || 'https://github.com/TrigerDottot'),
+            };
           }
         }
-        if (!cancelled && profileRes.ok) {
-          const profilePayload = (await profileRes.json()) as { profile?: GitHubProfile };
-          if (profilePayload.profile) {
-            setGithubProfile(profilePayload.profile);
-          }
+
+        if (!cancelled && resolvedRepos) {
+          setGithubRepos(resolvedRepos);
+        }
+        if (!cancelled && resolvedProfile) {
+          setGithubProfile(resolvedProfile);
         }
       } catch {
         // Keep flagship projects visible even if GitHub is offline
       } finally {
         if (!cancelled) setGithubLoading(false);
       }
+
+      if (!db) return;
 
       try {
         const q = query(

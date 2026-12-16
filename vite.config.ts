@@ -4,8 +4,17 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function resolveBasePath(raw?: string): string {
+  const trimmed = raw?.trim();
+  if (!trimmed || trimmed === '/') return '/';
+  if (trimmed === '.' || trimmed.startsWith('./')) return './';
+  const clean = trimmed.replace(/^\/+|\/+$/g, '');
+  return clean ? `/${clean}/` : '/';
+}
+
 export default defineConfig(() => {
   return {
+    base: resolveBasePath(process.env.VITE_BASE_PATH),
     plugins: [
       react(),
       tailwindcss(),

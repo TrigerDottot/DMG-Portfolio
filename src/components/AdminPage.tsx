@@ -24,7 +24,7 @@ import {
 } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
 import { type ProjectCategory } from '../data/portfolioData';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { db, handleFirestoreError, isFirebaseConfigured, OperationType } from '../lib/firebase';
 import { formatDate } from '../lib/utils';
 import { Button } from './ui/button';
 import { Input, Switch, Textarea } from './ui/controls';
@@ -107,7 +107,7 @@ export function AdminPage() {
   }, [siteSettings]);
 
   const loadAdminData = useCallback(async () => {
-    if (!authReady || !user || !isAdmin) return;
+    if (!authReady || !user || !isAdmin || !db) return;
     try {
       const [projSnap, msgSnap] = await Promise.all([
         getDocs(query(collection(db, 'portfolioProjects'), orderBy('displayOrder', 'asc'), limit(50))),
@@ -168,7 +168,7 @@ export function AdminPage() {
 
   const handleSaveProject = async (e: FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !db) return;
     setBusy(true);
     const parsedStack = stackText
       .split(',')
@@ -220,6 +220,7 @@ export function AdminPage() {
   };
 
   const handleDeleteProject = async (id: string) => {
+    if (!db) return;
     setBusy(true);
     try {
       await deleteDoc(doc(db, 'portfolioProjects', id));
@@ -233,6 +234,7 @@ export function AdminPage() {
   };
 
   const handleMessageStatus = async (id: string, status: AdminMessage['status']) => {
+    if (!db) return;
     setBusy(true);
     try {
       await updateDoc(doc(db, 'contactMessages', id), { status });
@@ -245,6 +247,7 @@ export function AdminPage() {
   };
 
   const handleDeleteMessage = async (id: string) => {
+    if (!db) return;
     setBusy(true);
     try {
       await deleteDoc(doc(db, 'contactMessages', id));
@@ -258,7 +261,7 @@ export function AdminPage() {
 
   const handleSaveSettings = async (e: FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (!user || !db) return;
     setBusy(true);
     try {
       await setDoc(doc(db, 'siteSettings', 'profile'), {
@@ -280,6 +283,21 @@ export function AdminPage() {
       setBusy(false);
     }
   };
+
+  if (!isFirebaseConfigured) {
+    return (
+      <div className="max-w-lg mx-auto pt-14 pb-20">
+        <div className="surface-panel p-8 text-center space-y-4">
+          <h1 className="font-display text-2xl font-bold text-primary-ink">{t.admin.title}</h1>
+          <p className="text-sm text-secondary-ink leading-relaxed">
+            {language === 'es-MX'
+              ? 'El panel administrativo requiere variables de entorno Firebase configuradas en esta compilación.'
+              : 'Content Studio requires Firebase environment variables to be configured for this build.'}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   if (!authReady) {
     return (
