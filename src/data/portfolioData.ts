@@ -180,8 +180,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
   },
   {
     id: 'cloud',
-    labelEn: 'Cloud, BaaS & Data',
-    labelEs: 'Nube, BaaS y Datos',
+    labelEn: 'Cloud & Data',
+    labelEs: 'Nube y Datos',
     summaryEn: 'Offline-first persistence, cloud synchronization, and enterprise relational databases.',
     summaryEs: 'Persistencia offline-first, sincronización en la nube y bases empresariales.',
     items: [

@@ -40,10 +40,8 @@ export function GlassSegmentedTabs<T extends string>({
 
   return (
     <div
-      role="tablist"
-      aria-label={ariaLabel}
       className={cn(
-        'inline-flex flex-wrap items-center gap-1.5 transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
+        'inline-flex max-w-full overflow-hidden transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
         embedded
           ? 'p-0'
           : isLiquid
@@ -56,50 +54,59 @@ export function GlassSegmentedTabs<T extends string>({
         className
       )}
     >
-      {items.map((item) => {
-        const active = item.id === value;
-        const itemRadius = isLiquid || isCrystal
-          ? 'rounded-full'
-          : isM3
-            ? active
-              ? 'rounded-full'
-              : 'rounded-2xl'
-            : 'rounded-xl';
+      <div
+        role="tablist"
+        aria-label={ariaLabel}
+        className={cn(
+          'flex flex-nowrap items-center gap-1 overflow-x-auto overflow-y-hidden no-scrollbar',
+          isLiquid || isCrystal ? 'rounded-full' : isM3 ? 'rounded-[1.125rem]' : 'rounded-xl'
+        )}
+      >
+        {items.map((item) => {
+          const active = item.id === value;
+          const itemRadius = isLiquid || isCrystal
+            ? 'rounded-full'
+            : isM3
+              ? active
+                ? 'rounded-full'
+                : 'rounded-2xl'
+              : 'rounded-xl';
 
-        return (
-          <button
-            key={item.id}
-            role="tab"
-            aria-selected={active}
-            type="button"
-            onClick={() => onChange(item.id)}
-            className={cn(
-              'relative z-10 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer',
-              itemRadius,
-              isM3 && active ? 'px-4' : 'px-3.5',
-              isM3 && !active && 'bg-[var(--surface-elevated)]/75',
-              active
-                ? isLiquid
-                  ? 'text-primary-ink'
-                  : 'text-[var(--accent-primary-fg)]'
-                : 'text-secondary-ink hover:text-primary-ink'
-            )}
-          >
-            {active && (
-              <motion.span
-                layoutId={layoutId}
-                transition={archMotion.navIndicatorTransition}
-                className={cn(
-                  'absolute inset-0 -z-10',
-                  itemRadius,
-                  isLiquid ? 'liquid-droplet-pill' : 'crystal-cta'
-                )}
-              />
-            )}
-            <span>{item.label}</span>
-          </button>
-        );
-      })}
+          return (
+            <button
+              key={item.id}
+              role="tab"
+              aria-selected={active}
+              type="button"
+              onClick={() => onChange(item.id)}
+              className={cn(
+                'relative z-10 py-2 text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer',
+                itemRadius,
+                isM3 && active ? 'px-4' : 'px-3.5',
+                isM3 && !active && 'bg-[var(--surface-elevated)]/75',
+                active
+                  ? isLiquid
+                    ? 'text-primary-ink'
+                    : 'text-[var(--accent-primary-fg)]'
+                  : 'text-secondary-ink hover:text-primary-ink'
+              )}
+            >
+              {active && (
+                <motion.span
+                  layoutId={layoutId}
+                  transition={archMotion.navIndicatorTransition}
+                  className={cn(
+                    'absolute inset-0 -z-10',
+                    itemRadius,
+                    isLiquid ? 'liquid-droplet-pill' : 'crystal-cta'
+                  )}
+                />
+              )}
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

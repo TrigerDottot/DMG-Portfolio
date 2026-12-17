@@ -32,14 +32,16 @@ export const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 surface-panel p-6 sm:p-8 max-h-[88vh] overflow-y-auto focus:outline-none transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
+        'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 surface-panel flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
         className
       )}
       {...props}
     >
-      {children}
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8">
+        {children}
+      </div>
       <DialogPrimitive.Close
-        className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full surface-control-layer text-secondary-ink hover:text-primary-ink transition-colors cursor-pointer"
+        className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full surface-control-layer text-secondary-ink hover:text-primary-ink transition-colors cursor-pointer"
         aria-label="Close dialog"
       >
         <X className="h-4 w-4" />

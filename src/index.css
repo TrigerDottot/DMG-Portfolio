@@ -577,9 +577,9 @@ html.dark[data-surface="m3-expressive"] {
   .surface-panel::after {
     content: "";
     position: absolute;
-    inset: -1px;
+    inset: 0;
     border-radius: inherit;
-    padding: 1.25px;
+    padding: 1px;
     background: var(--surface-rim-gradient);
     opacity: var(--surface-rim-opacity);
     -webkit-mask:
@@ -610,9 +610,9 @@ html.dark[data-surface="m3-expressive"] {
   .surface-control-layer::after {
     content: "";
     position: absolute;
-    inset: -1px;
+    inset: 0;
     border-radius: inherit;
-    padding: 1.2px;
+    padding: 1px;
     background: var(--surface-rim-gradient);
     opacity: calc(var(--surface-rim-opacity) * 0.9);
     -webkit-mask:
@@ -622,6 +622,15 @@ html.dark[data-surface="m3-expressive"] {
     mask-composite: exclude;
     pointer-events: none;
     transition: opacity 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 
   /* Fine micro-grain texture strictly on Frosted Glass acrylic layers */
