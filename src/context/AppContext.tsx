@@ -1,14 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
-import {
-  auth,
-  db,
-  googleProvider,
-  isBootstrappedAdmin,
-  OperationType,
-  handleFirestoreError,
-} from '../lib/firebase';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { TRANSLATIONS, type Language, type SurfaceTheme, type Translations } from '../lib/i18n';
 
 export type PageId = 'home' | 'about' | 'projects' | 'contact' | 'admin';
@@ -131,9 +122,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
-  const refreshSiteSettings = async () => {
-    if (!db) return;
+  const refreshSiteSettings = useCallback(async () => {
     try {
+      const [{ db }, { doc, getDoc }] = await Promise.all([
+        import('../lib/firebase'),
+        import('firebase/firestore'),
+      ]);
+      if (!db) return;
       const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
       if (snap.exists()) {
         const data = snap.data();
@@ -151,65 +146,126 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // Fall back silently to defaults if settings doc has not been created yet
     }
-  };
-
-  useEffect(() => {
-    void refreshSiteSettings();
   }, []);
 
+  // Defer optional Firestore siteSettings sync until browser idle time
+  // so the Firebase SDK never blocks initial home-page hydration or LCP.
   useEffect(() => {
-    if (!auth) {
-      setUser(null);
-      setIsAdmin(false);
-      setAuthReady(true);
-      return;
+    let cancelled = false;
+    const loadSettings = () => {
+      if (!cancelled) {
+        void refreshSiteSettings();
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(loadSettings, { timeout: 2500 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
     }
-    const firestore = db;
-    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
-      setUser(currentUser);
-      if (currentUser && currentUser.emailVerified) {
-        if (isBootstrappedAdmin(currentUser.email)) {
-          setIsAdmin(true);
-        } else if (firestore) {
-          try {
-            const adminSnap = await getDoc(doc(firestore, 'admins', currentUser.uid));
-            setIsAdmin(adminSnap.exists());
-          } catch {
+
+    const timer = window.setTimeout(loadSettings, 1500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [refreshSiteSettings]);
+
+  // Attach Firebase Auth listener only when the private admin studio is opened
+  useEffect(() => {
+    if (activePage !== 'admin') return;
+
+    let cancelled = false;
+    let unsubscribe: (() => void) | undefined;
+
+    void (async () => {
+      try {
+        const [{ auth, db, isBootstrappedAdmin }, { onAuthStateChanged }, { doc, getDoc }] =
+          await Promise.all([
+            import('../lib/firebase'),
+            import('firebase/auth'),
+            import('firebase/firestore'),
+          ]);
+
+        if (cancelled) return;
+        if (!auth) {
+          setUser(null);
+          setIsAdmin(false);
+          setAuthReady(true);
+          return;
+        }
+
+        unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+          if (cancelled) return;
+          setUser(currentUser);
+          if (currentUser && currentUser.emailVerified) {
+            if (isBootstrappedAdmin(currentUser.email)) {
+              setIsAdmin(true);
+            } else if (db) {
+              try {
+                const adminSnap = await getDoc(doc(db, 'admins', currentUser.uid));
+                setIsAdmin(adminSnap.exists());
+              } catch {
+                setIsAdmin(false);
+              }
+            } else {
+              setIsAdmin(false);
+            }
+          } else {
             setIsAdmin(false);
           }
-        } else {
+          setAuthReady(true);
+        });
+      } catch {
+        if (!cancelled) {
+          setUser(null);
           setIsAdmin(false);
+          setAuthReady(true);
         }
-      } else {
-        setIsAdmin(false);
       }
-      setAuthReady(true);
-    });
-    return unsubscribe;
-  }, []);
+    })();
 
-  const navigate = (page: PageId) => {
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [activePage]);
+
+  const navigate = useCallback((page: PageId) => {
     setActivePage(page);
     const targetHash = page === 'home' ? '' : `#${page}`;
     if (window.location.hash !== targetHash) {
       window.history.pushState(null, '', targetHash || '#home');
     }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
+  }, []);
 
-  const signInAdmin = async () => {
+  const signInAdmin = useCallback(async () => {
+    const [{ auth, googleProvider, handleFirestoreError, OperationType }, { signInWithPopup }] =
+      await Promise.all([import('../lib/firebase'), import('firebase/auth')]);
     if (!auth) return;
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, 'auth/signInWithPopup');
     }
-  };
+  }, []);
 
-  const signOutAdmin = async () => {
+  const signOutAdmin = useCallback(async () => {
+    const [{ auth }, { signOut }] = await Promise.all([
+      import('../lib/firebase'),
+      import('firebase/auth'),
+    ]);
     if (!auth) return;
     await signOut(auth);
-  };
+  }, []);
 
   const setSurfaceTheme = (theme: SurfaceTheme) => setSurfaceThemeState(theme);
   const setColorMode = (mode: ColorMode) => setColorModeState(mode);

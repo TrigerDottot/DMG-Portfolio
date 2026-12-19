@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { getArchitectureMotion } from './lib/themeMotion';
@@ -55,6 +55,7 @@ function RouteSkeleton() {
 function PortfolioShell() {
   const { activePage, navigate, surfaceTheme, studioOpen } = useApp();
   const archMotion = getArchitectureMotion(surfaceTheme);
+  const [guardReady, setGuardReady] = useState(false);
 
   // Hidden keyboard shortcut (Ctrl+Shift+A / Cmd+Shift+A) to open private studio
   useEffect(() => {
@@ -67,6 +68,33 @@ function PortfolioShell() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [navigate]);
+
+  // Defer DevToolsGuard (and its Radix dialog chunk) until idle so it stays
+  // completely out of the critical initial load dependency tree.
+  useEffect(() => {
+    let cancelled = false;
+    const enableGuard = () => {
+      if (!cancelled) setGuardReady(true);
+    };
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const id = win.requestIdleCallback(enableGuard, { timeout: 2200 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(id);
+      };
+    }
+
+    const timer = window.setTimeout(enableGuard, 1600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   const renderPage = () => {
     switch (activePage) {
@@ -107,7 +135,7 @@ function PortfolioShell() {
       <Navbar />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8">
-        <AnimatePresence mode="wait">
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={`${activePage}-${surfaceTheme}`}
             variants={archMotion.pageVariants}
@@ -127,9 +155,11 @@ function PortfolioShell() {
           <AppearanceStudioDialog />
         </Suspense>
       )}
-      <Suspense fallback={null}>
-        <DevToolsGuard />
-      </Suspense>
+      {guardReady && (
+        <Suspense fallback={null}>
+          <DevToolsGuard />
+        </Suspense>
+      )}
     </div>
   );
 }

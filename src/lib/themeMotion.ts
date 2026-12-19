@@ -4,6 +4,8 @@ import type { SurfaceTheme } from './i18n';
 /**
  * Shared ease-out curve across the portfolio: responsive yet grounded,
  * never instant and strictly <= 0.3s.
+ * Uses GPU-composited properties only (opacity + transform) to avoid
+ * non-composited filter repaints and LCP/CLS regressions.
  */
 export const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -39,19 +41,19 @@ export interface ArchitectureMotionProfile {
 const PROFILES: Record<SurfaceTheme, ArchitectureMotionProfile> = {
   'expressive-crystal': {
     pageVariants: {
-      initial: { opacity: 0, y: 16, scale: 0.986, filter: 'blur(4px)' },
-      animate: { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' },
-      exit: { opacity: 0, y: -10, scale: 0.992, filter: 'blur(2px)' },
-    },
-    pageTransition: { duration: 0.26, ease: EASE_OUT_EXPO },
-    cardVariants: {
-      initial: { opacity: 0, y: 14, scale: 0.985 },
+      initial: { opacity: 0, y: 14, scale: 0.988 },
       animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: -8, scale: 0.985 },
+      exit: { opacity: 0, y: -8, scale: 0.992 },
+    },
+    pageTransition: { duration: 0.24, ease: EASE_OUT_EXPO },
+    cardVariants: {
+      initial: { opacity: 0, y: 12, scale: 0.988 },
+      animate: { opacity: 1, y: 0, scale: 1 },
+      exit: { opacity: 0, y: -8, scale: 0.988 },
     },
     cardTransition: (index = 0) => ({
-      duration: 0.25,
-      delay: Math.min(index * 0.032, 0.16),
+      duration: 0.22,
+      delay: Math.min(index * 0.03, 0.15),
       ease: EASE_OUT_EXPO,
     }),
     navIndicatorTransition: { duration: 0.24, ease: EASE_OUT_EXPO },
@@ -65,61 +67,61 @@ const PROFILES: Record<SurfaceTheme, ArchitectureMotionProfile> = {
 
   'frosted-glass': {
     pageVariants: {
-      initial: { opacity: 0, scale: 0.968, filter: 'blur(8px)' },
-      animate: { opacity: 1, scale: 1, filter: 'blur(0px)' },
-      exit: { opacity: 0, scale: 1.016, filter: 'blur(6px)' },
+      initial: { opacity: 0, scale: 0.974 },
+      animate: { opacity: 1, scale: 1 },
+      exit: { opacity: 0, scale: 1.012 },
     },
-    pageTransition: { duration: 0.28, ease: EASE_OUT_EXPO },
+    pageTransition: { duration: 0.26, ease: EASE_OUT_EXPO },
     cardVariants: {
-      initial: { opacity: 0, scale: 0.965, filter: 'blur(4px)' },
-      animate: { opacity: 1, scale: 1, filter: 'blur(0px)' },
-      exit: { opacity: 0, scale: 0.975, filter: 'blur(3px)' },
+      initial: { opacity: 0, scale: 0.97 },
+      animate: { opacity: 1, scale: 1 },
+      exit: { opacity: 0, scale: 0.98 },
     },
     cardTransition: (index = 0) => ({
-      duration: 0.26,
+      duration: 0.24,
       delay: Math.min(index * 0.03, 0.15),
       ease: EASE_OUT_EXPO,
     }),
-    navIndicatorTransition: { duration: 0.26, ease: EASE_OUT_EXPO },
+    navIndicatorTransition: { duration: 0.24, ease: EASE_OUT_EXPO },
     drawerVariants: {
-      initial: { opacity: 0, scale: 0.97, filter: 'blur(6px)' },
-      animate: { opacity: 1, scale: 1, filter: 'blur(0px)' },
-      exit: { opacity: 0, scale: 0.98, filter: 'blur(4px)' },
+      initial: { opacity: 0, scale: 0.97 },
+      animate: { opacity: 1, scale: 1 },
+      exit: { opacity: 0, scale: 0.98 },
     },
-    drawerTransition: { duration: 0.24, ease: EASE_OUT_EXPO },
+    drawerTransition: { duration: 0.22, ease: EASE_OUT_EXPO },
   },
 
   'liquid-glass': {
     pageVariants: {
-      initial: { opacity: 0, x: 24, scale: 0.988 },
+      initial: { opacity: 0, x: 20, scale: 0.99 },
       animate: { opacity: 1, x: 0, scale: 1 },
-      exit: { opacity: 0, x: -18, scale: 0.992 },
+      exit: { opacity: 0, x: -16, scale: 0.992 },
     },
-    pageTransition: { duration: 0.27, ease: EASE_OUT_EXPO },
+    pageTransition: { duration: 0.25, ease: EASE_OUT_EXPO },
     cardVariants: {
-      initial: { opacity: 0, x: 16, scale: 0.985 },
+      initial: { opacity: 0, x: 14, scale: 0.988 },
       animate: { opacity: 1, x: 0, scale: 1 },
-      exit: { opacity: 0, x: -12, scale: 0.985 },
+      exit: { opacity: 0, x: -10, scale: 0.988 },
     },
     cardTransition: (index = 0) => ({
-      duration: 0.25,
+      duration: 0.23,
       delay: Math.min(index * 0.03, 0.15),
       ease: EASE_OUT_EXPO,
     }),
-    navIndicatorTransition: { duration: 0.25, ease: EASE_OUT_EXPO },
+    navIndicatorTransition: { duration: 0.24, ease: EASE_OUT_EXPO },
     drawerVariants: {
       initial: { opacity: 0, x: 14, scale: 0.98 },
       animate: { opacity: 1, x: 0, scale: 1 },
       exit: { opacity: 0, x: -10, scale: 0.98 },
     },
-    drawerTransition: { duration: 0.23, ease: EASE_OUT_EXPO },
+    drawerTransition: { duration: 0.22, ease: EASE_OUT_EXPO },
   },
 
   'm3-expressive': {
     pageVariants: {
-      initial: { opacity: 0, y: 22, scale: 0.955 },
+      initial: { opacity: 0, y: 20, scale: 0.96 },
       animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: -12, scale: 0.976 },
+      exit: { opacity: 0, y: -12, scale: 0.978 },
     },
     pageTransition: {
       y: M3E_SPATIAL_SPRING,
@@ -127,9 +129,9 @@ const PROFILES: Record<SurfaceTheme, ArchitectureMotionProfile> = {
       opacity: { duration: 0.16, ease: EASE_OUT_EXPO },
     },
     cardVariants: {
-      initial: { opacity: 0, y: 18, scale: 0.95 },
+      initial: { opacity: 0, y: 16, scale: 0.955 },
       animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: -10, scale: 0.965 },
+      exit: { opacity: 0, y: -10, scale: 0.968 },
     },
     cardTransition: (index = 0) => {
       const delay = Math.min(index * 0.028, 0.14);
@@ -141,9 +143,9 @@ const PROFILES: Record<SurfaceTheme, ArchitectureMotionProfile> = {
     },
     navIndicatorTransition: M3E_SPATIAL_SPRING,
     drawerVariants: {
-      initial: { opacity: 0, y: -14, scale: 0.955 },
+      initial: { opacity: 0, y: -14, scale: 0.96 },
       animate: { opacity: 1, y: 0, scale: 1 },
-      exit: { opacity: 0, y: -10, scale: 0.97 },
+      exit: { opacity: 0, y: -10, scale: 0.972 },
     },
     drawerTransition: {
       y: M3E_SPATIAL_SPRING,
