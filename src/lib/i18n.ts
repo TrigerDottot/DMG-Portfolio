@@ -94,24 +94,59 @@ export interface Translations {
     availabilityLabel: string;
     emailLabel: string;
     revealContact: string;
+    hideContact: string;
+    copyEmail: string;
+    emailCopied: string;
     locationLabel: string;
     locationValue: string;
+    timezoneNote: string;
+    localTimeLabel: string;
+    languagesLabel: string;
+    languagesValue: string;
     githubLabel: string;
-    formTitle: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    emailFieldLabel: string;
-    emailPlaceholder: string;
-    subjectLabel: string;
-    subjectPlaceholder: string;
-    messageLabel: string;
-    messagePlaceholder: string;
-    submit: string;
-    submitting: string;
-    successTitle: string;
-    successDesc: string;
-    sendAnother: string;
-    errorTitle: string;
+    reachOutTitle: string;
+    reachOutSubtitle: string;
+    tracksTabAria: string;
+    coreStackLabel: string;
+    draftSubjectLabel: string;
+    draftOpeningLabel: string;
+    draftHint: string;
+    openDraft: string;
+    copyDraft: string;
+    draftCopied: string;
+    exploreWorkCta: string;
+    exploreAboutCta: string;
+    tracks: {
+      fullstack: {
+        label: string;
+        summary: string;
+        stack: string;
+        subject: string;
+        opening: string;
+      };
+      android: {
+        label: string;
+        summary: string;
+        stack: string;
+        subject: string;
+        opening: string;
+      };
+      rustqa: {
+        label: string;
+        summary: string;
+        stack: string;
+        subject: string;
+        opening: string;
+      };
+    };
+    highlights: {
+      setupTitle: string;
+      setupBody: string;
+      focusTitle: string;
+      focusBody: string;
+      codeTitle: string;
+      codeBody: string;
+    };
   };
   admin: {
     title: string;
@@ -311,28 +346,63 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     contact: {
       title: 'Let’s Build Something Together',
-      subtitle: 'If your team needs an engineer who cares about clean architecture, thorough testing, and shipping reliable software, send a note.',
+      subtitle: 'If your team needs an engineer who cares about clean architecture, thorough testing, and shipping reliable software, reach out directly by email or explore my public code.',
       availabilityLabel: 'Availability',
       emailLabel: 'Direct Email',
-      revealContact: 'Reveal Contact Info',
+      revealContact: 'Reveal Email',
+      hideContact: 'Hide',
+      copyEmail: 'Copy Email',
+      emailCopied: 'Copied',
       locationLabel: 'Location',
       locationValue: 'Hermosillo, Sonora, Mexico',
+      timezoneNote: 'America/Hermosillo · UTC-7 (no DST)',
+      localTimeLabel: 'Local Time',
+      languagesLabel: 'Languages',
+      languagesValue: 'Spanish (Native) · English (B2)',
       githubLabel: 'GitHub',
-      formTitle: 'Send a Message',
-      nameLabel: 'Your Name',
-      namePlaceholder: 'Alex Rivera',
-      emailFieldLabel: 'Email Address',
-      emailPlaceholder: 'alex@company.com',
-      subjectLabel: 'Subject',
-      subjectPlaceholder: 'Full Stack / Android / QA Opportunity',
-      messageLabel: 'Message',
-      messagePlaceholder: 'Share details about your team, role, or project...',
-      submit: 'Send Message',
-      submitting: 'Sending...',
-      successTitle: 'Message Received',
-      successDesc: 'Thanks for reaching out! Your message has been securely saved and I will respond promptly.',
-      sendAnother: 'Send Another Message',
-      errorTitle: 'Could not send message',
+      reachOutTitle: 'Collaboration Focus',
+      reachOutSubtitle: 'Pick a track to view the matching stack and launch a pre-filled email in your mail app.',
+      tracksTabAria: 'Select collaboration track',
+      coreStackLabel: 'Core Stack',
+      draftSubjectLabel: 'Subject',
+      draftOpeningLabel: 'Starter Note',
+      draftHint: 'Opens directly in your default email app. No cloud form required.',
+      openDraft: 'Open in Mail App',
+      copyDraft: 'Copy Draft',
+      draftCopied: 'Draft Copied',
+      exploreWorkCta: 'View Case Studies',
+      exploreAboutCta: 'Read About & Stack',
+      tracks: {
+        fullstack: {
+          label: 'Full Stack',
+          summary: 'Modern TypeScript and React interfaces paired with REST APIs, relational data modeling, and responsive multi-theme design systems.',
+          stack: 'TypeScript · React · Node.js · Express · SQL · Vite',
+          subject: 'Full Stack Engineering Opportunity',
+          opening: 'Hi Diego, I came across your portfolio and wanted to discuss a full-stack role or project involving TypeScript and React.',
+        },
+        android: {
+          label: 'Android & Mobile',
+          summary: 'Offline-first Kotlin and Jetpack Compose apps with Room persistence, hardware-backed encryption, background sync, and Material 3 craft.',
+          stack: 'Kotlin · Jetpack Compose · Room · Keystore · WorkManager · Material 3',
+          subject: 'Android Engineering Opportunity',
+          opening: 'Hi Diego, I reviewed AetherFiles and Duality and would like to talk about an Android engineering role on our team.',
+        },
+        rustqa: {
+          label: 'Rust & QA',
+          summary: 'Lightweight Tauri 2 + Rust desktop tooling alongside disciplined automated testing across unit, component, and security-rule layers.',
+          stack: 'Rust · Tauri 2 · Vitest · Testing Library · Selenium · FFmpeg',
+          subject: 'Systems / QA Engineering Collaboration',
+          opening: 'Hi Diego, I wanted to connect regarding a systems tooling or automated QA opportunity.',
+        },
+      },
+      highlights: {
+        setupTitle: 'Work Setup',
+        setupBody: 'Open to remote, hybrid, or relocation opportunities. Based in Hermosillo on UTC-7 year-round without daylight saving shifts.',
+        focusTitle: 'End-to-End Delivery',
+        focusBody: 'Comfortable moving from architecture and UI craft through native integrations, database rules, and automated test coverage.',
+        codeTitle: 'Open Source & Repositories',
+        codeBody: 'Browse flagship builds, technical write-ups, and active commits directly on GitHub before we connect.',
+      },
     },
     admin: {
       title: 'Portfolio Content Studio',
@@ -530,28 +600,63 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     contact: {
       title: 'Construyamos Algo Juntos',
-      subtitle: 'Si tu equipo busca a un ingeniero que cuida la arquitectura limpia, las pruebas y la entrega confiable, escríbeme.',
+      subtitle: 'Si tu equipo busca a un ingeniero que cuida la arquitectura limpia, las pruebas y la entrega confiable, escríbeme directo por correo o explora mi código público.',
       availabilityLabel: 'Disponibilidad',
       emailLabel: 'Correo Directo',
-      revealContact: 'Mostrar Datos de Contacto',
+      revealContact: 'Mostrar Correo',
+      hideContact: 'Ocultar',
+      copyEmail: 'Copiar Correo',
+      emailCopied: 'Copiado',
       locationLabel: 'Ubicación',
       locationValue: 'Hermosillo, Sonora, México',
+      timezoneNote: 'America/Hermosillo · UTC-7 (sin horario de verano)',
+      localTimeLabel: 'Hora Local',
+      languagesLabel: 'Idiomas',
+      languagesValue: 'Español (Nativo) · Inglés (B2)',
       githubLabel: 'GitHub',
-      formTitle: 'Enviar un Mensaje',
-      nameLabel: 'Tu Nombre',
-      namePlaceholder: 'Sofía Mendoza',
-      emailFieldLabel: 'Correo Electrónico',
-      emailPlaceholder: 'sofia@empresa.com',
-      subjectLabel: 'Asunto',
-      subjectPlaceholder: 'Oportunidad Full Stack / Android / QA',
-      messageLabel: 'Mensaje',
-      messagePlaceholder: 'Cuéntame sobre el equipo, la vacante o el proyecto...',
-      submit: 'Enviar Mensaje',
-      submitting: 'Enviando...',
-      successTitle: 'Mensaje Recibido',
-      successDesc: '¡Gracias por escribir! Tu mensaje quedó guardado de forma segura y te responderé pronto.',
-      sendAnother: 'Enviar Otro Mensaje',
-      errorTitle: 'No se pudo enviar el mensaje',
+      reachOutTitle: 'Enfoque de Colaboración',
+      reachOutSubtitle: 'Elige un área para consultar el stack relevante y abrir un borrador listo en tu cliente de correo.',
+      tracksTabAria: 'Seleccionar área de colaboración',
+      coreStackLabel: 'Stack Principal',
+      draftSubjectLabel: 'Asunto',
+      draftOpeningLabel: 'Mensaje Inicial',
+      draftHint: 'Se abre directamente en tu aplicación de correo. No requiere formulario en la nube.',
+      openDraft: 'Abrir en Correo',
+      copyDraft: 'Copiar Borrador',
+      draftCopied: 'Borrador Copiado',
+      exploreWorkCta: 'Ver Proyectos',
+      exploreAboutCta: 'Sobre Mí y Stack',
+      tracks: {
+        fullstack: {
+          label: 'Full Stack',
+          summary: 'Interfaces modernas con TypeScript y React combinadas con APIs REST, modelado relacional y sistemas de diseño adaptables.',
+          stack: 'TypeScript · React · Node.js · Express · SQL · Vite',
+          subject: 'Oportunidad de Ingeniería Full Stack',
+          opening: 'Hola Diego, vi tu portafolio y me gustaría conversar sobre una vacante o proyecto Full Stack con TypeScript y React.',
+        },
+        android: {
+          label: 'Android y Móvil',
+          summary: 'Aplicaciones offline-first en Kotlin y Jetpack Compose con persistencia en Room, cifrado respaldado por hardware y Material 3.',
+          stack: 'Kotlin · Jetpack Compose · Room · Keystore · WorkManager · Material 3',
+          subject: 'Oportunidad de Ingeniería Android',
+          opening: 'Hola Diego, revisé AetherFiles y Duality y me gustaría platicar sobre una oportunidad de desarrollo Android en nuestro equipo.',
+        },
+        rustqa: {
+          label: 'Rust y QA',
+          summary: 'Herramientas de escritorio ligeras con Tauri 2 + Rust y pruebas automatizadas en capas unitarias, de componentes y reglas de seguridad.',
+          stack: 'Rust · Tauri 2 · Vitest · Testing Library · Selenium · FFmpeg',
+          subject: 'Colaboración en Sistemas / QA',
+          opening: 'Hola Diego, me gustaría conectar respecto a una oportunidad en herramientas de sistemas o automatización QA.',
+        },
+      },
+      highlights: {
+        setupTitle: 'Modalidad de Trabajo',
+        setupBody: 'Disponible para remoto, híbrido o reubicación. Basado en Hermosillo en horario UTC-7 todo el año, sin cambios de horario.',
+        focusTitle: 'Entrega de Principio a Fin',
+        focusBody: 'Experiencia pasando de la arquitectura e interfaz hasta integraciones nativas, reglas de base de datos y cobertura de pruebas.',
+        codeTitle: 'Código Abierto y Repositorios',
+        codeBody: 'Explora proyectos insignia, detalles de arquitectura y commits activos directamente en GitHub antes de conversar.',
+      },
     },
     admin: {
       title: 'Estudio de Contenido',

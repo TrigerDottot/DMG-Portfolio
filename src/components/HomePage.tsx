@@ -315,8 +315,8 @@ export function HomePage() {
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {FLAGSHIP_PROJECTS.slice(0, 3).map((proj, idx) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {FLAGSHIP_PROJECTS.map((proj, idx) => (
             <motion.article
               key={proj.id}
               variants={archMotion.cardVariants}

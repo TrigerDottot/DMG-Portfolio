@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, SlidersHorizontal, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp, type PageId } from '../context/AppContext';
@@ -21,9 +21,67 @@ export function Navbar() {
   const isLiquid = surfaceTheme === 'liquid-glass';
   const isM3 = surfaceTheme === 'm3-expressive';
 
+  const dmgTapCountRef = useRef(0);
+  const contactTapCountRef = useRef(0);
+  const sequenceTimerRef = useRef<number | null>(null);
+
+  const resetSequence = () => {
+    dmgTapCountRef.current = 0;
+    contactTapCountRef.current = 0;
+    if (sequenceTimerRef.current) {
+      window.clearTimeout(sequenceTimerRef.current);
+      sequenceTimerRef.current = null;
+    }
+  };
+
+  const bumpSequenceTimer = () => {
+    if (sequenceTimerRef.current) {
+      window.clearTimeout(sequenceTimerRef.current);
+    }
+    sequenceTimerRef.current = window.setTimeout(() => {
+      resetSequence();
+    }, 3000);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (sequenceTimerRef.current) {
+        window.clearTimeout(sequenceTimerRef.current);
+      }
+    };
+  }, []);
+
   const handleNav = (page: PageId) => {
     navigate(page);
     setMobileMenuOpen(false);
+  };
+
+  // Discreet header sequence: tap DMG 5 times, then Contact 2 times to open private admin
+  const handleDmgClick = () => {
+    if (contactTapCountRef.current > 0) {
+      dmgTapCountRef.current = 1;
+      contactTapCountRef.current = 0;
+    } else {
+      dmgTapCountRef.current = Math.min(5, dmgTapCountRef.current + 1);
+    }
+    bumpSequenceTimer();
+    handleNav('home');
+  };
+
+  const handleNavItemClick = (page: PageId) => {
+    if (page === 'contact' && dmgTapCountRef.current >= 5) {
+      contactTapCountRef.current += 1;
+      if (contactTapCountRef.current >= 2) {
+        resetSequence();
+        handleNav('admin');
+        return;
+      }
+      bumpSequenceTimer();
+      handleNav('contact');
+      return;
+    }
+    resetSequence();
+    handleNav(page);
   };
 
   return (
@@ -47,7 +105,7 @@ export function Navbar() {
         {/* Zone 1: Monochrome DMG monogram serving directly as Home button */}
         <motion.button
           type="button"
-          onClick={() => handleNav('home')}
+          onClick={handleDmgClick}
           whileHover={{ scale: 1.03 }}
           whileTap={{ scale: 0.96 }}
           transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -71,7 +129,7 @@ export function Navbar() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNav(item.id)}
+                onClick={() => handleNavItemClick(item.id)}
                 className={cn(
                   'relative z-10 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer',
                   isLiquid
@@ -152,7 +210,7 @@ export function Navbar() {
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => handleNav(item.id)}
+                  onClick={() => handleNavItemClick(item.id)}
                   className={cn(
                     'px-4 py-2.5 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer min-h-[44px]',
                     isLiquid || (isM3 && isActive) ? 'rounded-full' : isM3 ? 'rounded-2xl' : 'rounded-xl',

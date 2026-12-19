@@ -1,196 +1,238 @@
-import { useState, type FormEvent } from 'react';
-import { CheckCircle2, ExternalLink, Eye, Mail, MapPin, Send } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  Check,
+  Clock,
+  Copy,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Languages,
+  Mail,
+  MapPin,
+} from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { addDoc, collection, serverTimestamp } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
-import { db, handleFirestoreError, isFirebaseConfigured, OperationType } from '../lib/firebase';
 import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
 import { Button } from './ui/button';
 import { CrystalIconTile } from './ui/CrystalIconTile';
-import { Input, Textarea } from './ui/controls';
+import { GlassSegmentedTabs, type SegmentedTabItem } from './ui/GlassSegmentedTabs';
+
+type TrackId = 'fullstack' | 'android' | 'rustqa';
 
 // Char-code assembly prevents plain HTML scraping of contact details
-const EMAIL_CODES = [101, 100, 105, 101, 103, 111, 49, 49, 56, 64, 103, 109, 97, 105, 108, 46, 99, 111, 109];
+const EMAIL_CODES = [
+  101, 100, 105, 101, 103, 111, 49, 49, 56, 64, 103, 109, 97, 105, 108, 46, 99, 111, 109,
+];
 
 function decodeChars(codes: number[]): string {
   return String.fromCharCode(...codes);
 }
 
+function getHermosilloTime(language: 'en' | 'es-MX'): string {
+  try {
+    return new Intl.DateTimeFormat(language === 'es-MX' ? 'es-MX' : 'en-US', {
+      timeZone: 'America/Hermosillo',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+  } catch {
+    return 'UTC-7';
+  }
+}
+
+async function copyText(value: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(value);
+    return true;
+  } catch {
+    try {
+      const helper = document.createElement('textarea');
+      helper.value = value;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(helper);
+      return ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
 export function ContactPage() {
-  const { t, language, siteSettings, surfaceTheme } = useApp();
+  const { t, language, siteSettings, surfaceTheme, navigate } = useApp();
   const archMotion = getArchitectureMotion(surfaceTheme);
   const frameTransition = getFrameLayoutTransition(surfaceTheme);
+
   const [revealed, setRevealed] = useState(false);
+  const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedDraft, setCopiedDraft] = useState(false);
+  const [activeTrack, setActiveTrack] = useState<TrackId>('fullstack');
+  const [localTime, setLocalTime] = useState(() => getHermosilloTime(language));
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
-
-  const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  useEffect(() => {
+    setLocalTime(getHermosilloTime(language));
+    const interval = window.setInterval(() => {
+      setLocalTime(getHermosilloTime(language));
+    }, 30_000);
+    return () => window.clearInterval(interval);
+  }, [language]);
 
   const directEmail = revealed ? decodeChars(EMAIL_CODES) : 'ed•••••@gmail.com';
+  const track = t.contact.tracks[activeTrack];
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setErrorMsg(null);
+  const trackTabs: SegmentedTabItem<TrackId>[] = [
+    { id: 'fullstack', label: t.contact.tracks.fullstack.label },
+    { id: 'android', label: t.contact.tracks.android.label },
+    { id: 'rustqa', label: t.contact.tracks.rustqa.label },
+  ];
 
-    const trimmedName = name.trim().slice(0, 100);
-    const trimmedEmail = email.trim().slice(0, 160);
-    const trimmedSubject = subject.trim().slice(0, 160);
-    const trimmedMessage = message.trim().slice(0, 4000);
+  const handleCopyEmail = async () => {
+    const ok = await copyText(decodeChars(EMAIL_CODES));
+    if (ok) {
+      setCopiedEmail(true);
+      window.setTimeout(() => setCopiedEmail(false), 2000);
+    }
+  };
 
-    if (trimmedName.length < 2) {
-      setErrorMsg(
-        language === 'es-MX'
-          ? 'Por favor ingresa tu nombre (mínimo 2 caracteres).'
-          : 'Please enter your name (at least 2 characters).'
-      );
-      return;
+  const handleCopyDraft = async () => {
+    const payload = `${track.subject}\n\n${track.opening}`;
+    const ok = await copyText(payload);
+    if (ok) {
+      setCopiedDraft(true);
+      window.setTimeout(() => setCopiedDraft(false), 2000);
     }
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(trimmedEmail)) {
-      setErrorMsg(
-        language === 'es-MX'
-          ? 'Por favor ingresa un correo electrónico válido.'
-          : 'Please enter a valid email address.'
-      );
-      return;
-    }
-    if (trimmedSubject.length < 2) {
-      setErrorMsg(
-        language === 'es-MX'
-          ? 'Por favor escribe un asunto breve.'
-          : 'Please include a brief subject.'
-      );
-      return;
-    }
-    if (trimmedMessage.length < 10) {
-      setErrorMsg(
-        language === 'es-MX'
-          ? 'Tu mensaje debe tener al menos 10 caracteres.'
-          : 'Your message must be at least 10 characters.'
-      );
-      return;
-    }
+  };
 
-    if (!isFirebaseConfigured || !db) {
-      setErrorMsg(
-        language === 'es-MX'
-          ? 'El formulario en la nube no está configurado en esta compilación estática. Usa el botón para revelar el correo directo.'
-          : 'Cloud messaging is not configured in this static build. Please reveal the direct email address on the left to reach out.'
-      );
-      return;
-    }
-
-    setSubmitting(true);
-    try {
-      await addDoc(collection(db, 'contactMessages'), {
-        name: trimmedName,
-        email: trimmedEmail,
-        subject: trimmedSubject,
-        message: trimmedMessage,
-        language,
-        status: 'new',
-        createdAt: serverTimestamp(),
-      });
-      setSubmitted(true);
-      setName('');
-      setEmail('');
-      setSubject('');
-      setMessage('');
-    } catch (err) {
-      try {
-        handleFirestoreError(err, OperationType.CREATE, 'contactMessages');
-      } catch {
-        setErrorMsg(
-          language === 'es-MX'
-            ? 'No pudimos guardar tu mensaje en este momento. Intenta de nuevo.'
-            : 'Unable to send your message right now. Please try again.'
-        );
-      }
-    } finally {
-      setSubmitting(false);
-    }
+  const handleOpenMailDraft = () => {
+    const recipient = decodeChars(EMAIL_CODES);
+    const params = new URLSearchParams({
+      subject: track.subject,
+      body: track.opening,
+    });
+    window.location.href = `mailto:${recipient}?${params.toString().replace(/\+/g, '%20')}`;
   };
 
   return (
     <div className="space-y-12 pb-16 pt-8 sm:pt-12">
       <section className="max-w-2xl space-y-3">
-        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-primary-ink">
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-primary-ink text-balance">
           {t.contact.title}
         </h1>
         <p className="text-base text-secondary-ink leading-relaxed">{t.contact.subtitle}</p>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
         {/* Left: Direct Info & Protected Contact Card */}
         <motion.div
           layout
           transition={frameTransition}
-          className="lg:col-span-5 surface-panel p-6 sm:p-8 space-y-6"
+          className="lg:col-span-5 surface-panel p-6 sm:p-8 flex flex-col justify-between gap-6"
         >
-          <div className="space-y-1.5">
-            <div className="text-xs font-semibold text-accent-ink">
-              {t.contact.availabilityLabel}
+          <div className="space-y-6">
+            <div className="space-y-1.5">
+              <div className="text-xs font-semibold text-accent-ink">
+                {t.contact.availabilityLabel}
+              </div>
+              <p className="text-sm font-medium text-primary-ink leading-relaxed">
+                {language === 'es-MX'
+                  ? siteSettings.availabilityEs
+                  : siteSettings.availabilityEn}
+              </p>
             </div>
-            <p className="text-sm font-medium text-primary-ink leading-relaxed">
-              {language === 'es-MX'
-                ? siteSettings.availabilityEs
-                : siteSettings.availabilityEn}
-            </p>
-          </div>
 
-          <div className="space-y-4 pt-4 border-t border-subtle-ink text-sm">
-            <div className="flex items-center gap-3">
-              <CrystalIconTile size="sm">
-                <Mail className="h-4 w-4" />
-              </CrystalIconTile>
-              <div className="min-w-0">
-                <div className="text-xs text-muted-ink">{t.contact.emailLabel}</div>
-                {revealed ? (
-                  <a
-                    href={`mailto:${decodeChars(EMAIL_CODES)}`}
-                    className="font-mono font-medium text-primary-ink hover:text-accent-ink break-all"
-                  >
-                    {directEmail}
-                  </a>
-                ) : (
-                  <span className="font-mono text-secondary-ink">{directEmail}</span>
-                )}
+            <div className="space-y-4 pt-5 border-t border-subtle-ink text-sm">
+              <div className="flex items-start gap-3">
+                <CrystalIconTile size="sm">
+                  <Mail className="h-4 w-4" />
+                </CrystalIconTile>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <div>
+                    <div className="text-xs text-muted-ink">{t.contact.emailLabel}</div>
+                    {revealed ? (
+                      <a
+                        href={`mailto:${decodeChars(EMAIL_CODES)}`}
+                        className="font-mono font-medium text-primary-ink hover:text-accent-ink break-all transition-colors"
+                      >
+                        {directEmail}
+                      </a>
+                    ) : (
+                      <span className="font-mono text-secondary-ink">{directEmail}</span>
+                    )}
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setRevealed((prev) => !prev)}
+                    >
+                      {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                      <span>{revealed ? t.contact.hideContact : t.contact.revealContact}</span>
+                    </Button>
+                    {revealed && (
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => void handleCopyEmail()}
+                      >
+                        {copiedEmail ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        <span>{copiedEmail ? t.contact.emailCopied : t.contact.copyEmail}</span>
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <CrystalIconTile size="sm">
+                  <MapPin className="h-4 w-4" />
+                </CrystalIconTile>
+                <div className="space-y-0.5">
+                  <div className="text-xs text-muted-ink">{t.contact.locationLabel}</div>
+                  <div className="text-primary-ink font-medium">{t.contact.locationValue}</div>
+                  <div className="text-xs text-secondary-ink">{t.contact.timezoneNote}</div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <CrystalIconTile size="sm">
+                  <Clock className="h-4 w-4" />
+                </CrystalIconTile>
+                <div>
+                  <div className="text-xs text-muted-ink">{t.contact.localTimeLabel}</div>
+                  <div className="text-primary-ink font-medium font-mono tabular-nums">
+                    {localTime}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <CrystalIconTile size="sm">
+                  <Languages className="h-4 w-4" />
+                </CrystalIconTile>
+                <div>
+                  <div className="text-xs text-muted-ink">{t.contact.languagesLabel}</div>
+                  <div className="text-primary-ink font-medium">{t.contact.languagesValue}</div>
+                </div>
               </div>
             </div>
-
-            <div className="flex items-center gap-3">
-              <CrystalIconTile size="sm">
-                <MapPin className="h-4 w-4" />
-              </CrystalIconTile>
-              <div>
-                <div className="text-xs text-muted-ink">{t.contact.locationLabel}</div>
-                <div className="text-primary-ink font-medium">{t.contact.locationValue}</div>
-              </div>
-            </div>
           </div>
 
-          {!revealed && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              onClick={() => setRevealed(true)}
-            >
-              <Eye className="h-4 w-4" />
-              <span>{t.contact.revealContact}</span>
-            </Button>
-          )}
-
-          <div className="pt-4 border-t border-subtle-ink">
+          <div className="pt-4 border-t border-subtle-ink flex flex-wrap items-center justify-between gap-3">
             <a
               href="https://github.com/TrigerDottot"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink hover:underline"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-accent-ink hover:underline whitespace-nowrap"
             >
               <span>github.com/TrigerDottot</span>
               <ExternalLink className="h-3.5 w-3.5" />
@@ -198,137 +240,145 @@ export function ContactPage() {
           </div>
         </motion.div>
 
-        {/* Right: Contact Form with smooth <= 0.3s ease-out frame resizing */}
+        {/* Right: Interactive Collaboration Focus & Local Email Draft Launcher */}
         <motion.div
           layout
           transition={frameTransition}
-          className="lg:col-span-7 surface-panel p-6 sm:p-8"
+          className="lg:col-span-7 surface-panel p-6 sm:p-8 flex flex-col justify-between gap-6"
         >
-          <AnimatePresence mode="wait">
-            {submitted ? (
-              <motion.div
-                key="contact-success"
-                variants={archMotion.cardVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={archMotion.cardTransition(0)}
-                className="py-10 text-center space-y-4"
-              >
-                <CheckCircle2 className="h-12 w-12 mx-auto text-emerald-600 dark:text-emerald-400" />
-                <h2 className="font-display text-2xl font-bold text-primary-ink">
-                  {t.contact.successTitle}
-                </h2>
-                <p className="text-sm text-secondary-ink max-w-md mx-auto leading-relaxed">
-                  {t.contact.successDesc}
-                </p>
-                <Button type="button" variant="crystal" onClick={() => setSubmitted(false)}>
-                  {t.contact.sendAnother}
-                </Button>
-              </motion.div>
-            ) : (
-              <motion.form
-                key="contact-form"
-                variants={archMotion.cardVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={archMotion.cardTransition(0)}
-                onSubmit={handleSubmit}
-                className="space-y-5"
-              >
+          <div className="space-y-5">
+            <div className="space-y-1.5">
               <h2 className="font-display text-xl sm:text-2xl font-bold text-primary-ink">
-                {t.contact.formTitle}
+                {t.contact.reachOutTitle}
               </h2>
+              <p className="text-sm text-secondary-ink leading-relaxed max-w-[58ch]">
+                {t.contact.reachOutSubtitle}
+              </p>
+            </div>
 
-              {errorMsg && (
-                <div
-                  role="alert"
-                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-700 dark:text-rose-300"
-                >
-                  {errorMsg}
+            <GlassSegmentedTabs
+              items={trackTabs}
+              value={activeTrack}
+              onChange={setActiveTrack}
+              layoutId="contact-track-pill"
+              ariaLabel={t.contact.tracksTabAria}
+            />
+
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeTrack}
+                variants={archMotion.cardVariants}
+                initial="initial"
+                animate="animate"
+                exit="exit"
+                transition={archMotion.cardTransition(0)}
+                className="space-y-5 pt-2"
+              >
+                <div className="space-y-2.5">
+                  <p className="text-sm sm:text-base text-primary-ink leading-relaxed">
+                    {track.summary}
+                  </p>
+                  <p className="text-xs font-medium text-secondary-ink leading-relaxed">
+                    <span className="text-muted-ink mr-2">{t.contact.coreStackLabel}:</span>
+                    {track.stack}
+                  </p>
                 </div>
-              )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="contact-name"
-                    className="block text-xs font-semibold text-secondary-ink"
-                  >
-                    {t.contact.nameLabel}
-                  </label>
-                  <Input
-                    id="contact-name"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder={t.contact.namePlaceholder}
-                    maxLength={100}
-                    required
-                  />
+                <div className="pt-5 border-t border-subtle-ink space-y-3">
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold text-muted-ink">
+                      {t.contact.draftSubjectLabel}
+                    </div>
+                    <div className="text-sm font-semibold text-primary-ink">{track.subject}</div>
+                  </div>
+                  <div className="space-y-1">
+                    <div className="text-xs font-semibold text-muted-ink">
+                      {t.contact.draftOpeningLabel}
+                    </div>
+                    <p className="text-sm text-secondary-ink leading-relaxed">
+                      {track.opening}
+                    </p>
+                  </div>
                 </div>
-                <div className="space-y-1.5">
-                  <label
-                    htmlFor="contact-email"
-                    className="block text-xs font-semibold text-secondary-ink"
-                  >
-                    {t.contact.emailFieldLabel}
-                  </label>
-                  <Input
-                    id="contact-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={t.contact.emailPlaceholder}
-                    maxLength={160}
-                    required
-                  />
-                </div>
-              </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="contact-subject"
-                  className="block text-xs font-semibold text-secondary-ink"
-                >
-                  {t.contact.subjectLabel}
-                </label>
-                <Input
-                  id="contact-subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder={t.contact.subjectPlaceholder}
-                  maxLength={160}
-                  required
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="contact-message"
-                  className="block text-xs font-semibold text-secondary-ink"
-                >
-                  {t.contact.messageLabel}
-                </label>
-                <Textarea
-                  id="contact-message"
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder={t.contact.messagePlaceholder}
-                  maxLength={4000}
-                  required
-                />
-              </div>
-
-              <Button type="submit" variant="crystal" size="lg" disabled={submitting}>
-                <Send className="h-4 w-4" />
-                <span>{submitting ? t.contact.submitting : t.contact.submit}</span>
+          <div className="pt-5 border-t border-subtle-ink space-y-3">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button
+                type="button"
+                variant="crystal"
+                size="lg"
+                onClick={handleOpenMailDraft}
+              >
+                <Mail className="h-4 w-4" />
+                <span>{t.contact.openDraft}</span>
               </Button>
-            </motion.form>
-          )}
-          </AnimatePresence>
+              <Button
+                type="button"
+                variant="secondary"
+                size="lg"
+                onClick={() => void handleCopyDraft()}
+              >
+                {copiedDraft ? (
+                  <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                ) : (
+                  <Copy className="h-4 w-4" />
+                )}
+                <span>{copiedDraft ? t.contact.draftCopied : t.contact.copyDraft}</span>
+              </Button>
+            </div>
+            <p className="text-xs text-muted-ink leading-relaxed">{t.contact.draftHint}</p>
+          </div>
         </motion.div>
       </div>
+
+      {/* Bottom editorial summary strip directly on canvas (no nested cards) */}
+      <section className="pt-8 border-t border-subtle-ink grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="space-y-2">
+          <h3 className="font-display text-base font-bold text-primary-ink">
+            {t.contact.highlights.setupTitle}
+          </h3>
+          <p className="text-sm text-secondary-ink leading-relaxed">
+            {t.contact.highlights.setupBody}
+          </p>
+        </div>
+        <div className="space-y-2">
+          <h3 className="font-display text-base font-bold text-primary-ink">
+            {t.contact.highlights.focusTitle}
+          </h3>
+          <p className="text-sm text-secondary-ink leading-relaxed">
+            {t.contact.highlights.focusBody}
+          </p>
+        </div>
+        <div className="space-y-3">
+          <div className="space-y-2">
+            <h3 className="font-display text-base font-bold text-primary-ink">
+              {t.contact.highlights.codeTitle}
+            </h3>
+            <p className="text-sm text-secondary-ink leading-relaxed">
+              {t.contact.highlights.codeBody}
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-sm font-semibold">
+            <button
+              type="button"
+              onClick={() => navigate('projects')}
+              className="text-accent-ink hover:underline cursor-pointer whitespace-nowrap"
+            >
+              {t.contact.exploreWorkCta}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('about')}
+              className="text-secondary-ink hover:text-primary-ink hover:underline cursor-pointer whitespace-nowrap"
+            >
+              {t.contact.exploreAboutCta}
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
