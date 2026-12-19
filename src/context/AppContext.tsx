@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
 import { TRANSLATIONS, type Language, type SurfaceTheme, type Translations } from '../lib/i18n';
+import { fetchSiteSettingsRest, isFirebaseConfigured } from '../lib/firebaseConfig';
 
 export type PageId = 'home' | 'about' | 'projects' | 'contact' | 'admin';
 export type ColorMode = 'light' | 'dark';
@@ -123,15 +124,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const refreshSiteSettings = useCallback(async () => {
+    if (!isFirebaseConfigured) return;
     try {
-      const [{ db }, { doc, getDoc }] = await Promise.all([
-        import('../lib/firebase'),
-        import('firebase/firestore'),
-      ]);
-      if (!db) return;
-      const snap = await getDoc(doc(db, 'siteSettings', 'profile'));
-      if (snap.exists()) {
-        const data = snap.data();
+      const data = await fetchSiteSettingsRest();
+      if (data) {
         setSiteSettings({
           availabilityEn: String(data.availabilityEn || DEFAULT_SETTINGS.availabilityEn),
           availabilityEs: String(data.availabilityEs || DEFAULT_SETTINGS.availabilityEs),
@@ -186,15 +182,27 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: (() => void) | undefined;
 
     void (async () => {
+      if (!isFirebaseConfigured) {
+        setUser(null);
+        setIsAdmin(false);
+        setAuthReady(true);
+        return;
+      }
       try {
-        const [{ auth, db, isBootstrappedAdmin }, { onAuthStateChanged }, { doc, getDoc }] =
-          await Promise.all([
-            import('../lib/firebase'),
-            import('firebase/auth'),
-            import('firebase/firestore'),
-          ]);
+        const [
+          { db, isBootstrappedAdmin },
+          { getFirebaseAuth },
+          { onAuthStateChanged },
+          { doc, getDoc },
+        ] = await Promise.all([
+          import('../lib/firebase'),
+          import('../lib/firebaseAuth'),
+          import('firebase/auth'),
+          import('firebase/firestore'),
+        ]);
 
         if (cancelled) return;
+        const auth = getFirebaseAuth();
         if (!auth) {
           setUser(null);
           setIsAdmin(false);
@@ -248,21 +256,30 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const signInAdmin = useCallback(async () => {
-    const [{ auth, googleProvider, handleFirestoreError, OperationType }, { signInWithPopup }] =
-      await Promise.all([import('../lib/firebase'), import('firebase/auth')]);
+    const [
+      { handleFirestoreError, OperationType },
+      { getFirebaseAuth, getGoogleProvider },
+      { signInWithPopup },
+    ] = await Promise.all([
+      import('../lib/firebase'),
+      import('../lib/firebaseAuth'),
+      import('firebase/auth'),
+    ]);
+    const auth = getFirebaseAuth();
     if (!auth) return;
     try {
-      await signInWithPopup(auth, googleProvider);
+      await signInWithPopup(auth, getGoogleProvider());
     } catch (error) {
       handleFirestoreError(error, OperationType.GET, 'auth/signInWithPopup');
     }
   }, []);
 
   const signOutAdmin = useCallback(async () => {
-    const [{ auth }, { signOut }] = await Promise.all([
-      import('../lib/firebase'),
+    const [{ getFirebaseAuth }, { signOut }] = await Promise.all([
+      import('../lib/firebaseAuth'),
       import('firebase/auth'),
     ]);
+    const auth = getFirebaseAuth();
     if (!auth) return;
     await signOut(auth);
   }, []);
