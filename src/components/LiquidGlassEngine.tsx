@@ -1,29 +1,34 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 
+let cachedDisplacementDataUrl: string | null = null;
+
 /**
- * Generates a 256x128 RGBA displacement map PNG data URL for SVG feDisplacementMap.
- * Center (~76%) is neutral (R=128, G=128) so interior text stays crisp.
- * Outer curved bezel encodes smooth radial-normal vectors so scrolling content
- * refracts organically along the rounded perimeter of floating Liquid Glass capsules.
+ * Generates a compact 128x64 RGBA displacement map PNG data URL on demand.
+ * Cached across theme switches so the SDF math runs at most once per session
+ * and only when Liquid Glass is active on a capable Chromium browser.
  */
-function buildCapsuleBevelDisplacementMap(): string {
+function getCapsuleBevelDisplacementMap(): string {
+  if (cachedDisplacementDataUrl !== null) return cachedDisplacementDataUrl;
   if (typeof document === 'undefined') return '';
-  const width = 256;
-  const height = 128;
+
+  const width = 128;
+  const height = 64;
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return '';
+  if (!ctx) {
+    cachedDisplacementDataUrl = '';
+    return '';
+  }
 
   const img = ctx.createImageData(width, height);
   const data = img.data;
 
-  // Rounded-box SDF in normalized [-1, 1] coordinates
   const halfW = 1.0;
   const halfH = 1.0;
-  const cornerR = 0.42;
+  const cornerR = 0.44;
   const bevelWidth = 0.24;
 
   for (let y = 0; y < height; y++) {
@@ -37,18 +42,15 @@ function buildCapsuleBevelDisplacementMap(): string {
       const outY = Math.max(qy, 0);
       const outerDist = Math.hypot(outX, outY);
       const innerDist = Math.min(Math.max(qx, qy), 0);
-      const sdf = outerDist + innerDist - cornerR; // <= 0 inside rounded rect
+      const sdf = outerDist + innerDist - cornerR;
 
       let dx = 0;
       let dy = 0;
 
       if (sdf > -bevelWidth && sdf <= 0.02) {
-        // Normalize position within the perimeter bevel [0 -> center edge, 1 -> outer rim]
         const t = Math.max(0, Math.min(1, (sdf + bevelWidth) / bevelWidth));
-        // Smooth optical lens slope (sine-ease curve)
         const magnitude = Math.sin(t * Math.PI * 0.5) * t;
 
-        // Compute outward SDF gradient vector
         let gx = 0;
         let gy = 0;
         if (outerDist > 0.0001) {
@@ -73,55 +75,87 @@ function buildCapsuleBevelDisplacementMap(): string {
   }
 
   ctx.putImageData(img, 0, 0);
-  return canvas.toDataURL('image/png');
+  cachedDisplacementDataUrl = canvas.toDataURL('image/png');
+  return cachedDisplacementDataUrl;
 }
 
-function isChromiumBackdropFilterSupported(): boolean {
-  if (typeof navigator === 'undefined') return false;
+function canUseSvgLens(): boolean {
+  if (typeof window === 'undefined' || typeof navigator === 'undefined') return false;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
+  if (window.matchMedia?.('(prefers-reduced-transparency: reduce)').matches) return false;
+  // Avoid heavy SVG backdrop-filter passes on low-core mobile / constrained devices
+  if (typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency < 4) {
+    return false;
+  }
+
   const ua = navigator.userAgent;
-  // Chromium browsers (Chrome, Edge, Brave, Opera, Arc) support backdrop-filter: url(#svgFilter)
-  // Safari and Firefox currently drop or ignore SVG url() inside backdrop-filter.
   const isChromium =
-    /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Firefox\/|FxiOS\//.test(ua);
+    /Chrome\/|Chromium\/|Edg\//.test(ua) && !/Firefox\/|FxiOS\/|Android/.test(ua);
   const isSafariOnly = /Safari\//.test(ua) && !/Chrome\/|Chromium\/|Edg\//.test(ua);
   return isChromium && !isSafariOnly;
 }
 
 /**
- * Mounts the shared SVG perimeter-refraction filter and manages
- * passive rAF-batched pointer + scroll specular lighting CSS variables
- * when Liquid Glass mode is active.
+ * Lightweight Liquid Glass controller.
+ * - Zero canvas/SVG work when another surface theme is active or on initial paint.
+ * - Defers displacement map generation to browser idle time.
+ * - Applies reactive specular CSS variables strictly to [data-lg-reactive]
+ *   floating chrome elements (never mutating <html> on every pointer frame).
  */
 export function LiquidGlassEngine() {
   const { surfaceTheme } = useApp();
-  const displacementDataUrl = useMemo(() => buildCapsuleBevelDisplacementMap(), []);
-  const supportsSvgBackdrop = useMemo(() => isChromiumBackdropFilterSupported(), []);
+  const isLiquid = surfaceTheme === 'liquid-glass';
+  const [displacementDataUrl, setDisplacementDataUrl] = useState<string>('');
 
   useEffect(() => {
     const root = document.documentElement;
-    if (surfaceTheme === 'liquid-glass' && supportsSvgBackdrop && displacementDataUrl) {
-      root.setAttribute('data-lg-svg-lens', 'true');
-    } else {
+    if (!isLiquid || !canUseSvgLens()) {
       root.removeAttribute('data-lg-svg-lens');
+      return;
     }
-  }, [surfaceTheme, supportsSvgBackdrop, displacementDataUrl]);
+
+    if (cachedDisplacementDataUrl) {
+      setDisplacementDataUrl(cachedDisplacementDataUrl);
+      root.setAttribute('data-lg-svg-lens', 'true');
+      return;
+    }
+
+    let cancelled = false;
+    const initLens = () => {
+      if (cancelled) return;
+      const url = getCapsuleBevelDisplacementMap();
+      if (url && !cancelled) {
+        setDisplacementDataUrl(url);
+        root.setAttribute('data-lg-svg-lens', 'true');
+      }
+    };
+
+    const win = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(initLens, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(idleId);
+      };
+    }
+
+    const timerId = window.setTimeout(initLens, 120);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [isLiquid]);
 
   useEffect(() => {
-    const root = document.documentElement;
-    if (surfaceTheme !== 'liquid-glass') {
-      root.style.setProperty('--lg-rim-angle', '132deg');
-      root.style.setProperty('--lg-glint-x', '24%');
-      root.style.setProperty('--lg-glint-y', '18%');
-      return;
-    }
+    if (!isLiquid) return;
 
-    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      root.style.setProperty('--lg-rim-angle', '132deg');
-      root.style.setProperty('--lg-glint-x', '24%');
-      root.style.setProperty('--lg-glint-y', '18%');
-      return;
-    }
+    const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const hasFinePointer = window.matchMedia?.('(pointer: fine)').matches;
+    if (prefersReducedMotion || !hasFinePointer) return;
 
     let targetAngle = 132;
     let targetX = 24;
@@ -129,21 +163,43 @@ export function LiquidGlassEngine() {
     let currentAngle = 132;
     let currentX = 24;
     let currentY = 18;
+    let lastPaintedAngle = 132;
+    let lastPaintedX = 24;
+    let lastPaintedY = 18;
     let rafId: number | null = null;
 
-    const tick = () => {
-      currentAngle += (targetAngle - currentAngle) * 0.16;
-      currentX += (targetX - currentX) * 0.16;
-      currentY += (targetY - currentY) * 0.16;
+    const applyToReactiveChrome = () => {
+      const targets = document.querySelectorAll<HTMLElement>('[data-lg-reactive]');
+      const angleStr = `${currentAngle.toFixed(1)}deg`;
+      const xStr = `${currentX.toFixed(1)}%`;
+      const yStr = `${currentY.toFixed(1)}%`;
+      targets.forEach((el) => {
+        el.style.setProperty('--lg-rim-angle', angleStr);
+        el.style.setProperty('--lg-glint-x', xStr);
+        el.style.setProperty('--lg-glint-y', yStr);
+      });
+      lastPaintedAngle = currentAngle;
+      lastPaintedX = currentX;
+      lastPaintedY = currentY;
+    };
 
-      root.style.setProperty('--lg-rim-angle', `${currentAngle.toFixed(1)}deg`);
-      root.style.setProperty('--lg-glint-x', `${currentX.toFixed(1)}%`);
-      root.style.setProperty('--lg-glint-y', `${currentY.toFixed(1)}%`);
+    const tick = () => {
+      currentAngle += (targetAngle - currentAngle) * 0.18;
+      currentX += (targetX - currentX) * 0.18;
+      currentY += (targetY - currentY) * 0.18;
 
       if (
-        Math.abs(targetAngle - currentAngle) > 0.15 ||
-        Math.abs(targetX - currentX) > 0.15 ||
-        Math.abs(targetY - currentY) > 0.15
+        Math.abs(currentAngle - lastPaintedAngle) >= 0.6 ||
+        Math.abs(currentX - lastPaintedX) >= 0.5 ||
+        Math.abs(currentY - lastPaintedY) >= 0.5
+      ) {
+        applyToReactiveChrome();
+      }
+
+      if (
+        Math.abs(targetAngle - currentAngle) > 0.6 ||
+        Math.abs(targetX - currentX) > 0.5 ||
+        Math.abs(targetY - currentY) > 0.5
       ) {
         rafId = window.requestAnimationFrame(tick);
       } else {
@@ -160,20 +216,19 @@ export function LiquidGlassEngine() {
     const onPointerMove = (e: PointerEvent) => {
       const vw = Math.max(window.innerWidth, 1);
       const vh = Math.max(window.innerHeight, 1);
-      const px = e.clientX / vw; // 0..1
-      const py = e.clientY / vh; // 0..1
+      const px = e.clientX / vw;
+      const py = e.clientY / vh;
 
-      // Gently shift rim light angle & glint hotspot across curved bevels
-      targetAngle = 114 + (px - 0.5) * 44 + (py - 0.5) * 18;
-      targetX = 14 + px * 72;
-      targetY = 10 + py * 48;
+      targetAngle = 116 + (px - 0.5) * 40 + (py - 0.5) * 16;
+      targetX = 16 + px * 68;
+      targetY = 12 + py * 44;
       scheduleTick();
     };
 
     const onScroll = () => {
-      const scrollFactor = Math.sin(window.scrollY * 0.0045);
-      targetAngle = 132 + scrollFactor * 22;
-      targetY = 18 + scrollFactor * 14;
+      const scrollFactor = Math.sin(window.scrollY * 0.004);
+      targetAngle = 132 + scrollFactor * 18;
+      targetY = 18 + scrollFactor * 12;
       scheduleTick();
     };
 
@@ -184,10 +239,15 @@ export function LiquidGlassEngine() {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('scroll', onScroll);
       if (rafId !== null) window.cancelAnimationFrame(rafId);
+      document.querySelectorAll<HTMLElement>('[data-lg-reactive]').forEach((el) => {
+        el.style.removeProperty('--lg-rim-angle');
+        el.style.removeProperty('--lg-glint-x');
+        el.style.removeProperty('--lg-glint-y');
+      });
     };
-  }, [surfaceTheme]);
+  }, [isLiquid]);
 
-  if (!displacementDataUrl) return null;
+  if (!isLiquid || !displacementDataUrl) return null;
 
   return (
     <svg
@@ -213,21 +273,9 @@ export function LiquidGlassEngine() {
           <feDisplacementMap
             in="SourceGraphic"
             in2="bevelMap"
-            scale="18"
+            scale="12"
             xChannelSelector="R"
             yChannelSelector="G"
-            result="edgeRefracted"
-          />
-          <feGaussianBlur
-            in="edgeRefracted"
-            stdDeviation="2.4"
-            result="opticalClear"
-          />
-          <feColorMatrix
-            in="opticalClear"
-            type="saturate"
-            values="1.65"
-            result="chromaticLens"
           />
         </filter>
       </defs>

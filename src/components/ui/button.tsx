@@ -10,7 +10,7 @@ const buttonVariants = cva(
       variant: {
         crystal: 'crystal-cta rounded-full',
         secondary:
-          'surface-control-layer text-primary-ink hover:brightness-105 rounded-full',
+          'border border-subtle-ink bg-[var(--surface-elevated)] text-primary-ink hover:bg-accent-soft rounded-full',
         outline:
           'border border-subtle-ink bg-transparent text-primary-ink hover:bg-accent-soft rounded-full',
         ghost:

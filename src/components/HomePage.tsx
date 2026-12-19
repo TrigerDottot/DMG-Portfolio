@@ -110,10 +110,8 @@ export function HomePage() {
                 <div
                   className={cn(
                     'flex items-center gap-1',
-                    isLiquid &&
-                      'p-1 rounded-full surface-control-layer liquid-lens-capsule',
-                    isCrystal &&
-                      'p-1 rounded-full surface-control-layer'
+                    (isLiquid || isCrystal) &&
+                      'p-1 rounded-full border border-subtle-ink bg-[var(--surface-elevated)]'
                   )}
                 >
                   <button
@@ -185,11 +183,9 @@ export function HomePage() {
                     onClick={() => navigate('about')}
                     className={cn(
                       'p-3.5 text-left border border-subtle-ink transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer flex flex-col gap-2.5',
-                      isLiquid
-                        ? 'rounded-3xl surface-control-layer liquid-lens-capsule'
-                        : isM3
-                          ? 'rounded-3xl bg-[var(--surface-elevated)] hover:bg-accent-soft'
-                          : 'rounded-2xl bg-[var(--surface-elevated)] hover:brightness-105'
+                      isLiquid || isM3
+                        ? 'rounded-3xl bg-[var(--surface-elevated)] hover:bg-accent-soft'
+                        : 'rounded-2xl bg-[var(--surface-elevated)] hover:brightness-105'
                     )}
                   >
                     <CrystalIconTile size="sm" tone="teal">
@@ -210,11 +206,9 @@ export function HomePage() {
                     onClick={() => setStudioOpen(true)}
                     className={cn(
                       'p-3.5 text-left border border-subtle-ink transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer flex flex-col gap-2.5',
-                      isLiquid
-                        ? 'rounded-3xl surface-control-layer liquid-lens-capsule'
-                        : isM3
-                          ? 'rounded-3xl bg-[var(--surface-elevated)] hover:bg-accent-soft'
-                          : 'rounded-2xl bg-[var(--surface-elevated)] hover:brightness-105'
+                      isLiquid || isM3
+                        ? 'rounded-3xl bg-[var(--surface-elevated)] hover:bg-accent-soft'
+                        : 'rounded-2xl bg-[var(--surface-elevated)] hover:brightness-105'
                     )}
                   >
                     <CrystalIconTile size="sm" tone="coral">
@@ -236,12 +230,8 @@ export function HomePage() {
               <div
                 className={cn(
                   'grid grid-cols-2 gap-2',
-                  isLiquid &&
-                    'p-1.5 rounded-3xl surface-control-layer liquid-lens-capsule',
-                  isCrystal &&
-                    'p-1.5 rounded-3xl surface-control-layer',
-                  isM3 &&
-                    'p-1.5 rounded-3xl surface-control-layer'
+                  (isLiquid || isCrystal || isM3) &&
+                    'p-1.5 rounded-3xl border border-subtle-ink bg-[var(--surface-elevated)]'
                 )}
               >
                 {SURFACE_PILLS.map((theme) => {
@@ -329,7 +319,6 @@ export function HomePage() {
           {FLAGSHIP_PROJECTS.slice(0, 3).map((proj, idx) => (
             <motion.article
               key={proj.id}
-              layout
               variants={archMotion.cardVariants}
               initial="initial"
               animate="animate"

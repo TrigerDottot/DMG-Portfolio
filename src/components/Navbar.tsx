@@ -36,10 +36,11 @@ export function Navbar() {
       )}
     >
       <div
+        data-lg-reactive={isLiquid ? '' : undefined}
         className={cn(
           'mx-auto flex items-center justify-between gap-4 sm:gap-8 transition-all duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
           isLiquid
-            ? 'pointer-events-auto h-14 max-w-5xl rounded-full px-4 sm:px-6 surface-control-layer liquid-lens-capsule'
+            ? 'pointer-events-auto h-14 max-w-5xl rounded-full px-4 sm:px-6 surface-control-layer liquid-lens-capsule liquid-lens-primary'
             : 'h-16 max-w-6xl px-4 sm:px-6 lg:px-8'
         )}
       >

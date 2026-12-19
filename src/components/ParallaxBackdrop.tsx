@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, useScroll, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { EASE_OUT_EXPO } from '../lib/themeMotion';
 
@@ -9,17 +9,19 @@ import { EASE_OUT_EXPO } from '../lib/themeMotion';
  */
 export function ParallaxBackdrop() {
   const { surfaceTheme, colorMode } = useApp();
+  const prefersReducedMotion = useReducedMotion();
   const { scrollY } = useScroll();
 
-  const ySlow = useTransform(scrollY, [0, 1400], [0, -90]);
-  const yMedium = useTransform(scrollY, [0, 1400], [0, -165]);
-  const yReverse = useTransform(scrollY, [0, 1400], [0, 75]);
+  const ySlow = useTransform(scrollY, [0, 1400], prefersReducedMotion ? [0, 0] : [0, -75]);
+  const yMedium = useTransform(scrollY, [0, 1400], prefersReducedMotion ? [0, 0] : [0, -135]);
+  const yReverse = useTransform(scrollY, [0, 1400], prefersReducedMotion ? [0, 0] : [0, 60]);
 
   const isDark = colorMode === 'dark';
 
   return (
     <div
       aria-hidden="true"
+      style={{ contain: 'layout style paint' }}
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
     >
       <AnimatePresence mode="sync">

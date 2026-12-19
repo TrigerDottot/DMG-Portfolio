@@ -2,25 +2,58 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { getArchitectureMotion } from './lib/themeMotion';
-import { AboutPage } from './components/AboutPage';
-import { AdminPage } from './components/AdminPage';
-import { AppearanceStudioDialog } from './components/AppearanceStudioDialog';
-import { ContactPage } from './components/ContactPage';
-import { DevToolsGuard } from './components/DevToolsGuard';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { LiquidGlassEngine } from './components/LiquidGlassEngine';
 import { Navbar } from './components/Navbar';
 import { ParallaxBackdrop } from './components/ParallaxBackdrop';
-import { ProjectsPage } from './components/ProjectsPage';
+
+const AboutPage = lazy(() =>
+  import('./components/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const ProjectsPage = lazy(() =>
+  import('./components/ProjectsPage').then((m) => ({ default: m.ProjectsPage }))
+);
+const ContactPage = lazy(() =>
+  import('./components/ContactPage').then((m) => ({ default: m.ContactPage }))
+);
+const AdminPage = lazy(() =>
+  import('./components/AdminPage').then((m) => ({ default: m.AdminPage }))
+);
+const AppearanceStudioDialog = lazy(() =>
+  import('./components/AppearanceStudioDialog').then((m) => ({
+    default: m.AppearanceStudioDialog,
+  }))
+);
+const DevToolsGuard = lazy(() =>
+  import('./components/DevToolsGuard').then((m) => ({ default: m.DevToolsGuard }))
+);
+
+function RouteSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Loading section"
+      className="py-10 sm:py-12 space-y-6 animate-pulse"
+    >
+      <div className="h-9 w-2/3 max-w-md rounded-2xl bg-[var(--surface-elevated)]" />
+      <div className="h-5 w-1/2 max-w-sm rounded-xl bg-[var(--surface-elevated)]" />
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+        <div className="h-44 rounded-3xl bg-[var(--surface-elevated)]" />
+        <div className="h-44 rounded-3xl bg-[var(--surface-elevated)]" />
+        <div className="h-44 rounded-3xl bg-[var(--surface-elevated)]" />
+      </div>
+    </div>
+  );
+}
 
 function PortfolioShell() {
-  const { activePage, navigate, surfaceTheme } = useApp();
+  const { activePage, navigate, surfaceTheme, studioOpen } = useApp();
   const archMotion = getArchitectureMotion(surfaceTheme);
 
   // Hidden keyboard shortcut (Ctrl+Shift+A / Cmd+Shift+A) to open private studio
@@ -38,13 +71,29 @@ function PortfolioShell() {
   const renderPage = () => {
     switch (activePage) {
       case 'about':
-        return <AboutPage />;
+        return (
+          <Suspense fallback={<RouteSkeleton />}>
+            <AboutPage />
+          </Suspense>
+        );
       case 'projects':
-        return <ProjectsPage />;
+        return (
+          <Suspense fallback={<RouteSkeleton />}>
+            <ProjectsPage />
+          </Suspense>
+        );
       case 'contact':
-        return <ContactPage />;
+        return (
+          <Suspense fallback={<RouteSkeleton />}>
+            <ContactPage />
+          </Suspense>
+        );
       case 'admin':
-        return <AdminPage />;
+        return (
+          <Suspense fallback={<RouteSkeleton />}>
+            <AdminPage />
+          </Suspense>
+        );
       case 'home':
       default:
         return <HomePage />;
@@ -73,8 +122,14 @@ function PortfolioShell() {
       </main>
 
       <Footer />
-      <AppearanceStudioDialog />
-      <DevToolsGuard />
+      {studioOpen && (
+        <Suspense fallback={null}>
+          <AppearanceStudioDialog />
+        </Suspense>
+      )}
+      <Suspense fallback={null}>
+        <DevToolsGuard />
+      </Suspense>
     </div>
   );
 }
