@@ -140,6 +140,50 @@
         "createdAt": { "type": "string", "format": "date-time" }
       },
       "required": ["email", "role", "createdAt"]
+    },
+    "Beat": {
+      "title": "Beat",
+      "description": "Instrumental beat track synced from GitHub Releases or added by direct HTTPS URL.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "genre": { "type": "string", "enum": ["R&B", "Trap", "House", "Other"] },
+        "bpm": { "type": ["number", "null"] },
+        "audioUrl": { "type": "string", "maxLength": 500, "pattern": "^https://.+" },
+        "source": { "type": "string", "enum": ["github-release", "manual"] },
+        "releaseAssetId": { "type": ["number", "null"] },
+        "releaseTag": { "type": "string", "maxLength": 80 },
+        "displayOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "genre",
+        "bpm",
+        "audioUrl",
+        "source",
+        "releaseAssetId",
+        "releaseTag",
+        "displayOrder",
+        "published",
+        "ownerId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BeatsConfig": {
+      "title": "BeatsConfig",
+      "description": "Admin configuration pointing to the public GitHub repository hosting beat release audio assets.",
+      "type": "object",
+      "properties": {
+        "repoSlug": { "type": "string", "minLength": 3, "maxLength": 120, "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["repoSlug", "updatedBy", "updatedAt"]
     }
   },
   "firestore": {
@@ -162,6 +206,14 @@
     "/admins/{adminId}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Administrator registry keyed by Firebase Auth UID."
+    },
+    "/beats/{beatId}": {
+      "schema": { "$ref": "#/entities/Beat" },
+      "description": "Published and draft instrumental beat tracks managed in Admin Studio."
+    },
+    "/beatsConfig/{configId}": {
+      "schema": { "$ref": "#/entities/BeatsConfig" },
+      "description": "Admin-only configuration for GitHub Releases beat syncing."
     }
   }
 }

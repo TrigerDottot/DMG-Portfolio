@@ -67,8 +67,8 @@ export const DialogContent = React.forwardRef<
   if (uiEngine === 'ui-sdk') {
     return (
       <>
-        <UiSdkDialogBackdrop className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px]" />
-        <UiSdkDialogViewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <UiSdkDialogBackdrop className="fixed inset-0 z-50 m-0 h-auto w-auto max-h-none max-w-none border-0 p-0 bg-slate-950/55 backdrop-blur-[2px]" />
+        <UiSdkDialogViewport className="fixed inset-0 z-50 m-0 flex h-auto w-auto max-h-none max-w-none items-center justify-center overflow-y-auto border-0 bg-transparent p-4">
           <UiSdkDialogContent
             className={cn(
               'relative w-full max-w-2xl rounded-xl border border-border bg-card text-foreground shadow-2xl flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none',

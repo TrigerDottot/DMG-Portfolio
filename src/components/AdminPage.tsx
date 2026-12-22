@@ -26,6 +26,7 @@ import { useApp } from '../context/AppContext';
 import { type ProjectCategory } from '../data/portfolioData';
 import { db, handleFirestoreError, isFirebaseConfigured, OperationType } from '../lib/firebase';
 import { formatDate } from '../lib/utils';
+import { AdminBeatsTab } from './AdminBeatsTab';
 import { Button } from './ui/button';
 import { Input, Switch, Textarea } from './ui/controls';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
@@ -370,11 +371,16 @@ export function AdminPage() {
           <TabsTrigger value="projects">
             {t.admin.tabs.projects} ({projects.length})
           </TabsTrigger>
+          <TabsTrigger value="beats">{t.admin.tabs.beats}</TabsTrigger>
           <TabsTrigger value="messages">
             {t.admin.tabs.messages} ({messages.length})
           </TabsTrigger>
           <TabsTrigger value="settings">{t.admin.tabs.settings}</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="beats">
+          <AdminBeatsTab userId={user.uid} language={language} onNotice={showToast} />
+        </TabsContent>
 
         {/* CUSTOM PROJECTS TAB */}
         <TabsContent value="projects" className="space-y-6">

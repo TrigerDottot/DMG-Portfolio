@@ -78,6 +78,12 @@ export interface Translations {
     beyondHeading: string;
     beyondCopy: string;
     beyondItems: { title: string; detail: string }[];
+    beatsPlayLabel: string;
+    beatsHideLabel: string;
+    beatsLoading: string;
+    beatsEmpty: string;
+    beatsError: string;
+    beatsTrackCount: string;
   };
   projects: {
     title: string;
@@ -93,6 +99,13 @@ export interface Translations {
     visualizerTogglePlay: string;
     visualizerTogglePause: string;
     visualizerModeLabel: string;
+    visualizerBarsLabel: string;
+    visualizerOscillatorLabel: string;
+    visualizerTrackLabel: string;
+    visualizerNoBeatsHint: string;
+    visualizerFftLabel: string;
+    visualizerBpmSyncedLabel: string;
+    visualizerAudioError: string;
     architectureHighlights: string;
     stackLabel: string;
   };
@@ -185,6 +198,7 @@ export interface Translations {
     unauthorizedDesc: string;
     tabs: {
       projects: string;
+      beats: string;
       messages: string;
       settings: string;
     };
@@ -368,6 +382,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           detail: 'Unwinding with great storytelling and spending quality offline time with the people closest to me.',
         },
       ],
+      beatsPlayLabel: 'Play',
+      beatsHideLabel: 'Hide',
+      beatsLoading: 'Loading tracks...',
+      beatsEmpty: 'No published tracks yet.',
+      beatsError: 'Audio unavailable for this track.',
+      beatsTrackCount: 'tracks',
     },
     projects: {
       title: 'Projects & Open-Source Work',
@@ -379,10 +399,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       githubViewRepo: 'View on GitHub',
       inspectDetails: 'Inspect Architecture',
       activeFocusLabel: 'Active Focus',
-      interactiveVisualizerLabel: 'Live Audio-Reactive Canvas Preview (Simulated Beat)',
-      visualizerTogglePlay: 'Run Beat Preview',
-      visualizerTogglePause: 'Pause Preview',
-      visualizerModeLabel: 'Shader Mode',
+      interactiveVisualizerLabel: 'Audio-Reactive Spectrum & Waveform',
+      visualizerTogglePlay: 'Play',
+      visualizerTogglePause: 'Pause',
+      visualizerModeLabel: 'Preset',
+      visualizerBarsLabel: 'Bars',
+      visualizerOscillatorLabel: 'Oscillator',
+      visualizerTrackLabel: 'Track',
+      visualizerNoBeatsHint: 'Add published beats in Admin Studio to drive live audio FFT.',
+      visualizerFftLabel: 'Live FFT',
+      visualizerBpmSyncedLabel: 'Audio playback',
+      visualizerAudioError: 'Unable to load audio stream.',
       architectureHighlights: 'Architecture & Engineering Highlights',
       stackLabel: 'Technology Stack',
     },
@@ -475,6 +502,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       unauthorizedDesc: 'This signed-in account does not have CMS permissions for this portfolio.',
       tabs: {
         projects: 'Custom Projects',
+        beats: 'Beats',
         messages: 'Inbox Messages',
         settings: 'Site Settings',
       },
@@ -656,6 +684,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           detail: 'Disfrutar buenas historias y compartir tiempo de calidad con familia y amistades.',
         },
       ],
+      beatsPlayLabel: 'Reproducir',
+      beatsHideLabel: 'Ocultar',
+      beatsLoading: 'Cargando pistas...',
+      beatsEmpty: 'Aún no hay pistas publicadas.',
+      beatsError: 'Audio no disponible para esta pista.',
+      beatsTrackCount: 'pistas',
     },
     projects: {
       title: 'Proyectos y Código Abierto',
@@ -667,10 +701,17 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       githubViewRepo: 'Ver en GitHub',
       inspectDetails: 'Ver Arquitectura',
       activeFocusLabel: 'Enfoque Activo',
-      interactiveVisualizerLabel: 'Vista Previa Interactiva Reactiva al Audio (Beat Simulado)',
-      visualizerTogglePlay: 'Iniciar Vista Previa',
-      visualizerTogglePause: 'Pausar Vista Previa',
-      visualizerModeLabel: 'Modo Visual',
+      interactiveVisualizerLabel: 'Espectro y Forma de Onda Reactiva',
+      visualizerTogglePlay: 'Reproducir',
+      visualizerTogglePause: 'Pausar',
+      visualizerModeLabel: 'Preset',
+      visualizerBarsLabel: 'Barras',
+      visualizerOscillatorLabel: 'Oscilador',
+      visualizerTrackLabel: 'Pista',
+      visualizerNoBeatsHint: 'Publica beats en Estudio Admin para activar el espectro FFT con audio.',
+      visualizerFftLabel: 'FFT activo',
+      visualizerBpmSyncedLabel: 'Audio directo',
+      visualizerAudioError: 'No se pudo cargar el audio.',
       architectureHighlights: 'Puntos Clave de Arquitectura',
       stackLabel: 'Stack Tecnológico',
     },
@@ -763,6 +804,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       unauthorizedDesc: 'Esta cuenta no cuenta con permisos de administración para este portafolio.',
       tabs: {
         projects: 'Proyectos Propios',
+        beats: 'Beats',
         messages: 'Bandeja de Contacto',
         settings: 'Ajustes del Sitio',
       },

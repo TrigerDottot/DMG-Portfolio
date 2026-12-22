@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { SKILL_GROUPS } from '../data/portfolioData';
 import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
+import { BeatProductionCard } from './BeatProductionCard';
 import { ResumeDialog } from './ResumeDialog';
 import { Button } from './ui/button';
 import { GlassSegmentedTabs } from './ui/GlassSegmentedTabs';
@@ -209,17 +210,25 @@ export function AboutPage() {
             <p className="text-sm text-secondary-ink">{t.about.beyondCopy}</p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
-            {t.about.beyondItems.map((item) => (
-              <div
-                key={item.title}
-                className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-2"
-              >
-                <h3 className="font-display text-sm font-bold text-primary-ink">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-secondary-ink leading-relaxed">{item.detail}</p>
-              </div>
-            ))}
+            {t.about.beyondItems.map((item, idx) =>
+              idx === 0 ? (
+                <BeatProductionCard
+                  key={item.title}
+                  title={item.title}
+                  detail={item.detail}
+                />
+              ) : (
+                <div
+                  key={item.title}
+                  className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-2"
+                >
+                  <h3 className="font-display text-sm font-bold text-primary-ink">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs text-secondary-ink leading-relaxed">{item.detail}</p>
+                </div>
+              )
+            )}
           </div>
         </div>
       </section>

@@ -143,6 +143,39 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidBeat(data) {
+      return data.keys().hasAll([
+          'title', 'genre', 'bpm', 'audioUrl', 'source',
+          'releaseAssetId', 'releaseTag', 'displayOrder', 'published',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'genre', 'bpm', 'audioUrl', 'source',
+          'releaseAssetId', 'releaseTag', 'displayOrder', 'published',
+          'ownerId', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.genre in ['R&B', 'Trap', 'House', 'Other']
+        && (data.bpm == null || (data.bpm is number && data.bpm >= 40 && data.bpm <= 240))
+        && data.audioUrl is string && data.audioUrl.size() >= 10 && data.audioUrl.size() <= 500 && data.audioUrl.matches('^https://.+')
+        && data.source in ['github-release', 'manual']
+        && (data.releaseAssetId == null || (data.releaseAssetId is number && data.releaseAssetId >= 1))
+        && data.releaseTag is string && data.releaseTag.size() <= 80
+        && data.displayOrder is number && data.displayOrder >= 0 && data.displayOrder <= 999
+        && data.published is bool
+        && data.ownerId is string && data.ownerId == request.auth.uid && isValidId(data.ownerId)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBeatsConfig(data) {
+      return data.keys().hasAll(['repoSlug', 'updatedBy', 'updatedAt'])
+        && data.keys().hasOnly(['repoSlug', 'updatedBy', 'updatedAt'])
+        && data.repoSlug is string && data.repoSlug.size() >= 3 && data.repoSlug.size() <= 120 && data.repoSlug.matches('^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$')
+        && data.updatedBy is string && data.updatedBy == request.auth.uid && isValidId(data.updatedBy)
+        && data.updatedAt is timestamp;
+    }
+
     match /blogPosts/{postId} {
       allow get: if isValidId(postId) && (existing().published == true || isAdmin());
       allow list: if existing().published == true || isAdmin();
@@ -236,6 +269,45 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if false;
+    }
+
+    match /beats/{beatId} {
+      allow get: if isValidId(beatId) && (existing().published == true || isAdmin());
+      allow list: if existing().published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(beatId)
+        && isValidBeat(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(beatId)
+        && isValidBeat(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'genre', 'bpm', 'audioUrl', 'source',
+          'releaseAssetId', 'releaseTag', 'displayOrder', 'published',
+          'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(beatId);
+    }
+
+    match /beatsConfig/{configId} {
+      allow get: if isAdmin() && isValidId(configId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(configId)
+        && isValidBeatsConfig(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(configId)
+        && isValidBeatsConfig(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'repoSlug', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(configId);
     }
 
     match /test/connection {
