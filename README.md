@@ -2,12 +2,12 @@
 
 # DMG — Diego Martínez
 
-### Computer Systems Engineer · Full Stack · Android Security · Rust & Automated QA
+### Computer Systems Engineer | Full Stack, Android Security, Rust & Automated QA
 
-**Hermosillo, Sonora, México** · Available for **Remote, Hybrid, or Relocation**  
-Bilingual Engineering (**Español Nativo** / **English B2**)
+**Hermosillo, Sonora, Mexico** — Available for **Remote, Hybrid, or Relocation**  
+Bilingual Engineering (**Spanish Native**, **English B2**)
 
-[GitHub (`@TrigerDottot`)](https://github.com/TrigerDottot)
+[Live Portfolio](https://trigerdottot.github.io/DMG-Portfolio/) | [GitHub (`@TrigerDottot`)](https://github.com/TrigerDottot)
 
 </div>
 
@@ -17,51 +17,74 @@ Bilingual Engineering (**Español Nativo** / **English B2**)
 
 This repository houses the interactive engineering portfolio of **Diego Eduardo Martínez Gutiérrez**—designed as a living craft showcase rather than a static résumé.
 
-Every section of the site adapts live across **four distinct surface architectures**, **Light and Dark polarities**, and **English / Español (MX)** localization without leaving the page.
+Every view adapts live across **four distinct surface architectures**, **three switchable UI component engines**, **Light and Dark polarities**, and **English / Español (MX)** localization without leaving the page.
 
 ---
 
 ## Four Live Surface Architectures
 
-Visitors can inspect how layout geometry, motion choreography, contrast tokens, and optical depth transform across distinct design languages in real time:
+Visitors can explore how layout geometry, motion choreography, contrast tokens, and optical depth transform across distinct design languages in real time:
 
 | Architecture | Visual Character | Motion & Surface Feel |
 | :--- | :--- | :--- |
-| **Expressive Crystal** | Glacial wave backdrop, luminous translucent panels, squircle tiles, and beveled teal actions | Crisp `0.26s` deceleration with sharp specular top rims |
+| **Expressive Crystal** | Glacial wave backdrop, luminous translucent panels, squircle tiles, and beveled teal actions | Crisp deceleration with sharp specular top rims |
 | **Frosted Glass** | Sheer acrylic translucency infused with fine micro-grain noise and vibrant multi-plane color bleed | Soft layered depth with high backdrop saturation |
 | **Liquid Glass** | Detached floating capsules, low-blur optical lensing, edge refraction, and pointer-reactive rim highlights | Buoyant glass pills with subtle dynamic specular glints |
 | **Material 3 Expressive** | Opaque high-chroma tonal containers, zero glass blur, and shape-morphing active tabs | Snappy, high-velocity spring physics |
 
 ---
 
+## Three Switchable UI Component Engines
+
+From the Studio panel, interactive controls (buttons, inputs, switches, tabs, segmented bars, and dialogs) can also swap live between three component foundations while keeping the active surface theme and locale intact:
+
+| Engine | Implementation & Character |
+| :--- | :--- |
+| **Original Crystal** | Bespoke Radix UI and Motion controls crafted for the portfolio's signature glass and tonal aesthetic |
+| **shadcn/ui** | New York hairline styling mapped to semantic theme tokens |
+| **Vercel ui-sdk** | Headless `@ui-sdk/react` primitives driving buttons, inputs, switches, segmented controls, tabs, and dialogs |
+
+---
+
 ## Flagship Engineering Builds
 
-### `01` · **AetherFiles** — *Encrypted Multi-Source Android File Manager*
-> Active flagship focus built for offline-first speed and hardware-backed security.
+### [AetherFiles](https://github.com/TrigerDottot/AetherFiles) — *Zero-Knowledge Encrypted Android File Manager*
+> Active flagship focus built with Jetpack Compose, combining offline-first speed, expressive material craft, and hardware-backed security.
 
-- **Security Architecture**: Hardware-bound `AES-256-GCM` vault backed by `Android Keystore` and biometric unlock.
-- **Offline-First Engine**: Incremental `Room` database indexing paired with `WorkManager` background synchronization across `SFTP`, `WebDAV`, `Google Drive`, and `OneDrive`.
-- **Direct Connectivity**: End-to-end encrypted LAN peer-to-peer transfers via `mDNS` discovery and QR pairing, plus a built-in `DLNA / UPnP` media server and `Glance` widgets.
-- **Core Stack**: `Kotlin` · `Jetpack Compose` · `Material 3` · `Room` · `WorkManager` · `Retrofit` · `OkHttp`
-
-<br />
-
-### `02` · **Visualizer App** — *Desktop Music Visualization Studio*
-> Born from producing R&B, trap, and house instrumentals—turning audio stems into reactive layered scenes.
-
-- **Hybrid Desktop Core**: Native `Rust` backend orchestrated through `Tauri 2` driving hardware-clean `H.264 / AAC` MP4 exports via `FFmpeg`.
-- **Live Canvas Preview**: Real-time multi-aspect previews (`16:9`, `4:3`, `1:1`) with reactive spectrum, oscillator, and kaleidoscope shaders—also featured as an interactive live canvas inside the portfolio.
-- **Verified Delivery**: Covered with automated unit and component suites in `Vitest` and `Testing Library`.
-- **Core Stack**: `Rust` · `Tauri 2` · `TypeScript` · `FFmpeg` · `Canvas 2D` · `Vitest`
+- **Security Architecture**: Hardware-backed `AES-256-GCM` vault with PIN-wrapped keys, decoy mode, and portable `.aethervault` / encrypted `.zip` sharing.
+- **Direct Connectivity**: Plug-and-play `ECDH P-256` LAN end-to-end encrypted transfers with one-tap SAS Match Code and QR pairing.
+- **Storage & Streaming**: `SFTP` and `WebDAV` remote mounts with optional client-side encryption, `DLNA` streaming, fast `Room` indexing, `SAF` access, APK inspection, and `Glance` widgets across phones, foldables, and tablets.
+- **Core Stack**: `Kotlin`, `Jetpack Compose`, `Material 3`, `Lumo UI`, `Haze`, `Room`, `AES-256-GCM`, `ECDH P-256`, `Glance`
 
 <br />
 
-### `03` · **Duality** — *Offline-First Habit & AI Motivational Card Companion*
-> Dual-mode habit engine paired with context-aware motivational rewriting and shareable visual cards.
+### [Visualizer App (Android)](https://github.com/TrigerDottot/Visualizer-app-android) — *Native Audio-Reactive Video Visualizer & MP4 Exporter*
+> Born from producing R&B, trap, and house instrumentals—turning audio stems into reactive layered music videos right on Android.
 
-- **Resilient Persistence**: Offline-first `Room` local store synchronized seamlessly with cloud persistence, `App Check`, and encrypted `AES-256-GCM` BYOK key handling.
-- **System Integration**: Home-screen `Glance` widgets, `WorkManager` sync tasks, and dedicated security-rules test coverage.
-- **Core Stack**: `Kotlin` · `Jetpack Compose` · `Room` · `WorkManager`
+- **Audio & Scene Engine**: Local audio decoding and FFT analysis using `MediaExtractor` and `MediaCodec`, driving spectrums (solid, block, dot, line, area, radial), waveform oscillators, kaleidoscope filters, backgrounds, and beat-reactive text layers.
+- **Portable Projects**: `.vproj` ZIP bundles packaging `project.json`, audio, and background imagery alongside audio-free templates.
+- **Deterministic Export**: Off-UI `H.264 / AAC` MP4 rendering via `MediaCodec` and `MediaMuxer` in `16:9`, `4:3`, and `1:1` at 24/30/60 FPS—paired with a live interactive canvas preview inside the portfolio.
+- **Core Stack**: `Kotlin`, `Jetpack Compose`, `MediaExtractor`, `MediaCodec`, `MediaMuxer`, `FFT Audio`, `H.264 / AAC`
+
+<br />
+
+### [RollCraft](https://github.com/TrigerDottot/RollCraft) — *Tactile Tabletop Polyhedral Dice Roller for Android*
+> Engineered around tactile gesture physics, responsive cluster collisions, and procedural audio feedback.
+
+- **Physics & Interaction**: Velocity-driven 2D and pseudo-3D rigid-body physics translating drag/flick speed and angle into momentum, bounce arcs, spin, scatter, and settle locking.
+- **Stack Mode & Feedback**: Single cast and Stack mode supporting up to 8 orbiting dice with mass-weighted elastic collisions, hold-to-shake rattling, accelerometer cooking effects, and an outer-corner cancel zone.
+- **Customization & Demo**: Custom polyhedral skins, bundled typography, per-die weight profiles, statistical luck narration, and procedural PCM audio—also featured as an interactive mini dice roller (`d4`–`d20`) inside the Projects showcase.
+- **Core Stack**: `Kotlin`, `Jetpack Compose`, `Material 3`, `Room`, `Rigid-Body Physics`, `Procedural PCM Audio`
+
+<br />
+
+### [Duality](https://github.com/TrigerDottot/Duality) — *Dual-Mode Quote & Habit-Campaign Android Engine*
+> Minimalist quote and habit companion that switches instantaneously between calm Hero clarity and sharp Villain execution.
+
+- **Dual-Persona Vaults**: Independent Hero and Villain modes backed by offline `Room` quote vaults with instant switching and shareable quote cards.
+- **Adaptive Intelligence**: Context-aware voice rewriting powered by Firebase AI Logic alongside encrypted BYOK API key support.
+- **Connected Ecosystem**: Interactive `Glance` home-screen widgets, Calendar and Health Connect triggers, and a Cloud Firestore community feed secured by Firebase Auth with AdMob integration.
+- **Core Stack**: `Kotlin`, `Jetpack Compose`, `Material 3`, `Room`, `Firebase Auth`, `Cloud Firestore`, `Firebase AI Logic`, `Glance`, `AdMob`
 
 ---
 
@@ -69,25 +92,27 @@ Visitors can inspect how layout geometry, motion choreography, contrast tokens, 
 
 | Domain | Capabilities & Tooling |
 | :--- | :--- |
-| **Languages** | `TypeScript` · `Rust` · `Kotlin` · `JavaScript` · `Python` · `SQL` · `Java` · `C#` |
-| **Mobile & Desktop** | `Jetpack Compose` · `Material 3` · `Tauri 2` · `Room` · `Android Keystore` · `FFmpeg` |
-| **Data & Enterprise** | `SQL Server` · `MySQL` · `MongoDB` · `SAP ABAP` |
-| **Quality & Testing** | `Vitest` · `Testing Library` · `JUnit` · `Robolectric` · `Espresso` · `Selenium` · `Postman` |
+| **Languages** | `TypeScript`, `Rust`, `Kotlin`, `JavaScript`, `Python`, `SQL`, `Java`, `C#` |
+| **Frameworks & UI** | `React`, `Node.js (Express)`, `Tauri 2`, `Jetpack Compose`, `Material 3`, `Vite`, `Flask` |
+| **Cloud & Data** | `Firebase`, `Room`, `SQL Server`, `MySQL`, `MongoDB`, `SAP ABAP` |
+| **Tools & Networking** | `FFmpeg`, `WorkManager`, `Retrofit & OkHttp`, `Git & GitHub`, `Jira` |
+| **Testing & QA** | `Vitest`, `Testing Library`, `JUnit & Robolectric`, `Espresso`, `Selenium`, `Postman & Thunder Client` |
 
 ---
 
 ## Highlights Inside the Experience
 
-- **Live GitHub Synchronization**: Public repositories from `@TrigerDottot` stay synchronized automatically alongside curated engineering case studies.
-- **Interactive Audio-Reactive Canvas**: Test beat-driven spectrum and oscillator visuals directly inside the Projects showcase.
-- **Bilingual Switch & Visual Studio**: Instant switching between **English** and **Español MX**, surface materials, and Light/Dark modes.
-- **Protected Contact Channel**: Privacy-first direct contact workflow with safeguarded inquiry delivery.
+- **Live GitHub Enrichment**: Flagship cards and the repository catalog sync live with `@TrigerDottot` to surface primary language, stars, forks, and recent update dates.
+- **Interactive Project Previews**: Try a beat-reactive audio visualizer canvas inside **Visualizer App** and a tactile polyhedral dice mini-demo (`d4`–`d20`, Single or Stack mode) inside **RollCraft**.
+- **Dual-Mode Contact Flow**: Switch seamlessly between leaving a direct message and launching a pre-filled email draft tailored to Full Stack, Android & Mobile, or Rust & QA tracks—alongside protected email reveal and copy controls.
+- **Print-Ready Bilingual Resume**: Open a clean, ATS-friendly CV view in English or Español (MX) from About or Contact and export directly via **Print / Save PDF**.
+- **Real-Time Studio Customization**: Toggle surface architectures, UI component engines, Light/Dark modes, and languages on the fly.
 
 ---
 
 <div align="center">
 
-**Crafted by Diego Martínez · Hermosillo, Sonora, México**  
-[Explore GitHub](https://github.com/TrigerDottot)
+**Crafted by Diego Martínez — Hermosillo, Sonora, Mexico**  
+[Live Portfolio](https://trigerdottot.github.io/DMG-Portfolio/) | [Explore GitHub](https://github.com/TrigerDottot)
 
 </div>
