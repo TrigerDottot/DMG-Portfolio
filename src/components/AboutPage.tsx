@@ -3,7 +3,7 @@ import { FileText } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { SKILL_GROUPS } from '../data/portfolioData';
-import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
+import { getArchitectureMotion } from '../lib/themeMotion';
 import { BeatProductionCard } from './BeatProductionCard';
 import { ResumeDialog } from './ResumeDialog';
 import { Button } from './ui/button';
@@ -14,7 +14,6 @@ export function AboutPage() {
   const [activeSkillGroup, setActiveSkillGroup] = useState<string>(SKILL_GROUPS[0].id);
   const [resumeOpen, setResumeOpen] = useState(false);
   const archMotion = getArchitectureMotion(surfaceTheme);
-  const frameTransition = getFrameLayoutTransition(surfaceTheme);
 
   const selectedGroup =
     SKILL_GROUPS.find((g) => g.id === activeSkillGroup) || SKILL_GROUPS[0];
@@ -70,7 +69,8 @@ export function AboutPage() {
                 initial="initial"
                 animate="animate"
                 transition={archMotion.cardTransition(idx)}
-                className="surface-panel p-5 space-y-2"
+                whileHover={{ y: -2 }}
+                className="surface-panel p-5 space-y-2 transition-shadow duration-200"
               >
                 <h3 className="font-display text-base font-bold text-primary-ink">
                   {val.title}
@@ -99,7 +99,8 @@ export function AboutPage() {
               initial="initial"
               animate="animate"
               transition={archMotion.cardTransition(idx)}
-              className="surface-panel p-6 flex flex-col gap-4"
+              whileHover={{ y: -3 }}
+              className="surface-panel p-6 flex flex-col gap-4 transition-shadow duration-200"
             >
               <div className="space-y-1">
                 <div className="text-xs font-medium text-accent-ink">{role.mode}</div>
@@ -124,12 +125,8 @@ export function AboutPage() {
         </div>
       </section>
 
-      {/* Interactive Technical Stack with Smooth Frame Resizing */}
-      <motion.section
-        layout
-        transition={frameTransition}
-        className="surface-panel p-6 sm:p-8 space-y-6"
-      >
+      {/* Interactive Technical Stack with Contained Crossfade Transitions */}
+      <section className="surface-panel p-6 sm:p-8 space-y-6 overflow-hidden">
         <div className="space-y-4">
           <div className="space-y-1">
             <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-primary-ink">
@@ -150,38 +147,47 @@ export function AboutPage() {
           />
         </div>
 
-        <p className="text-sm text-secondary-ink">
-          {language === 'es-MX' ? selectedGroup.summaryEs : selectedGroup.summaryEn}
-        </p>
+        <div className="relative overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={selectedGroup.id}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="space-y-5"
+            >
+              <p className="text-sm text-secondary-ink">
+                {language === 'es-MX' ? selectedGroup.summaryEs : selectedGroup.summaryEn}
+              </p>
 
-        <motion.div
-          layout
-          transition={frameTransition}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
-        >
-          <AnimatePresence mode="popLayout">
-            {selectedGroup.items.map((skill, idx) => (
-              <motion.div
-                key={`${selectedGroup.id}-${skill.name}`}
-                layout
-                variants={archMotion.cardVariants}
-                initial="initial"
-                animate="animate"
-                exit="exit"
-                transition={archMotion.cardTransition(idx)}
-                className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-1"
-              >
-                <div className="font-mono text-sm font-semibold text-primary-ink">
-                  {skill.name}
-                </div>
-                <div className="text-xs text-secondary-ink leading-snug">
-                  {language === 'es-MX' ? skill.roleEs : skill.roleEn}
-                </div>
-              </motion.div>
-            ))}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {selectedGroup.items.map((skill, idx) => (
+                  <motion.div
+                    key={skill.name}
+                    initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{
+                      duration: 0.2,
+                      delay: Math.min(idx * 0.025, 0.14),
+                      ease: [0.16, 1, 0.3, 1],
+                    }}
+                    whileHover={{ y: -2 }}
+                    className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-1 transition-colors duration-200 hover:border-[var(--accent-primary)]/40"
+                  >
+                    <div className="font-mono text-sm font-semibold text-primary-ink">
+                      {skill.name}
+                    </div>
+                    <div className="text-xs text-secondary-ink leading-snug">
+                      {language === 'es-MX' ? skill.roleEs : skill.roleEn}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </motion.div>
           </AnimatePresence>
-        </motion.div>
-      </motion.section>
+        </div>
+      </section>
 
       {/* Education & Beyond the Code */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -218,15 +224,17 @@ export function AboutPage() {
                   detail={item.detail}
                 />
               ) : (
-                <div
+                <motion.div
                   key={item.title}
-                  className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-2"
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                  className="rounded-2xl border border-subtle-ink bg-[var(--surface-elevated)] p-4 space-y-2 transition-colors duration-200 hover:border-[var(--accent-primary)]/40"
                 >
                   <h3 className="font-display text-sm font-bold text-primary-ink">
                     {item.title}
                   </h3>
                   <p className="text-xs text-secondary-ink leading-relaxed">{item.detail}</p>
-                </div>
+                </motion.div>
               )
             )}
           </div>

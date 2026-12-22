@@ -205,11 +205,22 @@ export function BeatProductionCard({ title, detail }: BeatProductionCardProps) {
                                 : 'bg-accent-soft text-accent-ink hover:brightness-105'
                             )}
                           >
-                            {isPlayingCurrent ? (
-                              <Pause className="h-3.5 w-3.5" />
-                            ) : (
-                              <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />
-                            )}
+                            <AnimatePresence mode="wait" initial={false}>
+                              <motion.span
+                                key={isPlayingCurrent ? 'pause' : 'play'}
+                                initial={{ opacity: 0, scale: 0.75 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.75 }}
+                                transition={{ duration: 0.14 }}
+                                className="inline-flex items-center justify-center"
+                              >
+                                {isPlayingCurrent ? (
+                                  <Pause className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Play className="h-3.5 w-3.5 translate-x-[0.5px]" />
+                                )}
+                              </motion.span>
+                            </AnimatePresence>
                           </button>
 
                           <div className="min-w-0">
@@ -220,14 +231,14 @@ export function BeatProductionCard({ title, detail }: BeatProductionCardProps) {
                                   aria-hidden="true"
                                   className="inline-flex items-end gap-[2px] h-3 shrink-0 motion-reduce:hidden"
                                 >
-                                  <span className="w-[2px] h-full bg-[var(--accent-primary)] rounded-full animate-pulse" />
+                                  <span className="dmg-eq-bar w-[2px] h-full bg-[var(--accent-primary)] rounded-full" />
                                   <span
-                                    className="w-[2px] h-2 bg-[var(--accent-primary)] rounded-full animate-pulse"
-                                    style={{ animationDelay: '120ms' }}
+                                    className="dmg-eq-bar w-[2px] h-full bg-[var(--accent-primary)] rounded-full"
+                                    style={{ animationDelay: '160ms' }}
                                   />
                                   <span
-                                    className="w-[2px] h-2.5 bg-[var(--accent-primary)] rounded-full animate-pulse"
-                                    style={{ animationDelay: '240ms' }}
+                                    className="dmg-eq-bar w-[2px] h-full bg-[var(--accent-primary)] rounded-full"
+                                    style={{ animationDelay: '320ms' }}
                                   />
                                 </span>
                               )}
@@ -245,33 +256,44 @@ export function BeatProductionCard({ title, detail }: BeatProductionCardProps) {
                 </div>
               )}
 
-              {activeTrack && (
-                <div className="pt-2 border-t border-subtle-ink space-y-1.5">
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-secondary-ink">
-                    <span className="font-semibold text-primary-ink truncate">
-                      {activeTrack.title}
-                    </span>
-                    <span className="tabular-nums shrink-0">
-                      {formatAudioTime(currentTime)} / {formatAudioTime(duration)}
-                    </span>
-                  </div>
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration > 0 ? duration : 1}
-                    step={0.1}
-                    value={Math.min(currentTime, duration > 0 ? duration : 1)}
-                    onChange={(e) => handleSeek(Number(e.target.value))}
-                    aria-label="Seek track position"
-                    className="w-full h-1.5 accent-[var(--accent-primary)] cursor-pointer"
-                  />
-                  {audioError && (
-                    <p className="text-[11px] text-rose-500" role="alert">
-                      {t.about.beatsError}
-                    </p>
-                  )}
-                </div>
-              )}
+              <AnimatePresence initial={false}>
+                {activeTrack && (
+                  <motion.div
+                    key="active-scrub-bar"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="pt-2 border-t border-subtle-ink space-y-1.5">
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-secondary-ink">
+                        <span className="font-semibold text-primary-ink truncate">
+                          {activeTrack.title}
+                        </span>
+                        <span className="tabular-nums shrink-0">
+                          {formatAudioTime(currentTime)} / {formatAudioTime(duration)}
+                        </span>
+                      </div>
+                      <input
+                        type="range"
+                        min={0}
+                        max={duration > 0 ? duration : 1}
+                        step={0.1}
+                        value={Math.min(currentTime, duration > 0 ? duration : 1)}
+                        onChange={(e) => handleSeek(Number(e.target.value))}
+                        aria-label="Seek track position"
+                        className="w-full h-1.5 accent-[var(--accent-primary)] cursor-pointer"
+                      />
+                      {audioError && (
+                        <p className="text-[11px] text-rose-500" role="alert">
+                          {t.about.beatsError}
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </motion.div>
         )}

@@ -131,7 +131,7 @@ export function Navbar() {
                 type="button"
                 onClick={() => handleNavItemClick(item.id)}
                 className={cn(
-                  'relative z-10 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer',
+                  'relative z-10 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.96] cursor-pointer',
                   isLiquid
                     ? 'px-3.5 py-1.5 rounded-full'
                     : isM3
@@ -179,11 +179,22 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-full border border-subtle-ink text-primary-ink hover:bg-accent-soft transition-colors duration-200 cursor-pointer"
+            className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-full border border-subtle-ink text-primary-ink hover:bg-accent-soft transition-all duration-200 active:scale-[0.94] cursor-pointer"
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={mobileMenuOpen ? 'close' : 'open'}
+                initial={{ opacity: 0, rotate: -45, scale: 0.8 }}
+                animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                exit={{ opacity: 0, rotate: 45, scale: 0.8 }}
+                transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-flex items-center justify-center"
+              >
+                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              </motion.span>
+            </AnimatePresence>
           </button>
         </div>
       </div>
@@ -212,7 +223,7 @@ export function Navbar() {
                   type="button"
                   onClick={() => handleNavItemClick(item.id)}
                   className={cn(
-                    'px-4 py-2.5 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer min-h-[44px]',
+                    'px-4 py-2.5 text-sm font-medium whitespace-nowrap shrink-0 transition-all duration-200 active:scale-[0.97] cursor-pointer min-h-[44px]',
                     isLiquid || (isM3 && isActive) ? 'rounded-full' : isM3 ? 'rounded-2xl' : 'rounded-xl',
                     isActive
                       ? isLiquid

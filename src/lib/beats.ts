@@ -73,6 +73,35 @@ export function isGitHubAudioUrl(raw: string): boolean {
   }
 }
 
+const PROXY_UNAVAILABLE_KEY = 'dm_audio_proxy_unavailable';
+let audioProxyUnavailableMem = false;
+
+export function hasAudioProxyServer(): boolean {
+  if (typeof window === 'undefined') return false;
+  if (audioProxyUnavailableMem) return false;
+  if (window.location.hostname.endsWith('.github.io')) return false;
+  try {
+    if (window.sessionStorage.getItem(PROXY_UNAVAILABLE_KEY) === '1') {
+      audioProxyUnavailableMem = true;
+      return false;
+    }
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+  return true;
+}
+
+export function markAudioProxyUnavailable(): void {
+  audioProxyUnavailableMem = true;
+  if (typeof window !== 'undefined') {
+    try {
+      window.sessionStorage.setItem(PROXY_UNAVAILABLE_KEY, '1');
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
+  }
+}
+
 export function getProxiedAudioUrl(audioUrl: string): string {
   return `/api/beats/audio?url=${encodeURIComponent(audioUrl)}`;
 }
@@ -170,33 +199,35 @@ export async function fetchGitHubReleaseAudioAssets(
   }
 
   // Prefer server proxy route when running full-stack (avoids browser GitHub API rate limits)
-  try {
-    const proxyRes = await fetch(`/api/github/releases?repo=${encodeURIComponent(cleaned)}`, {
-      headers: { Accept: 'application/json' },
-    });
-    const contentType = proxyRes.headers.get('content-type') || '';
-    if (contentType.includes('application/json')) {
-      const data = (await proxyRes.json()) as {
-        assets?: ReleaseAudioAsset[];
-        source?: 'live' | 'cached' | 'fallback';
-        notice?: string;
-      };
-      if (proxyRes.ok && Array.isArray(data.assets)) {
-        return {
-          assets: data.assets,
-          source: data.source === 'cached' ? 'cached' : 'live',
+  if (hasAudioProxyServer()) {
+    try {
+      const proxyRes = await fetch(`/api/github/releases?repo=${encodeURIComponent(cleaned)}`, {
+        headers: { Accept: 'application/json' },
+      });
+      const contentType = proxyRes.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = (await proxyRes.json()) as {
+          assets?: ReleaseAudioAsset[];
+          source?: 'live' | 'cached' | 'fallback';
+          notice?: string;
         };
+        if (proxyRes.ok && Array.isArray(data.assets)) {
+          return {
+            assets: data.assets,
+            source: data.source === 'cached' ? 'cached' : 'live',
+          };
+        }
+        if (proxyRes.status === 404 || proxyRes.status === 400) {
+          return {
+            assets: [],
+            source: 'live',
+            error: data.notice || `Repository "${cleaned}" could not be read.`,
+          };
+        }
       }
-      if (proxyRes.status === 404 || proxyRes.status === 400) {
-        return {
-          assets: [],
-          source: 'live',
-          error: data.notice || `Repository "${cleaned}" could not be read.`,
-        };
-      }
+    } catch {
+      // Static hosting — fall back to direct public GitHub API call
     }
-  } catch {
-    // Static hosting (e.g., GitHub Pages) — fall back to direct public GitHub API call
   }
 
   try {

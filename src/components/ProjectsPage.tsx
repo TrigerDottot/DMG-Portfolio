@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Code2, Cpu, ExternalLink, GitFork, ShieldCheck, Smartphone, Star } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { useApp } from '../context/AppContext';
 import {
@@ -10,7 +10,7 @@ import {
 } from '../data/portfolioData';
 import { findRepoByHint, useGitHubRepos } from '../hooks/useGitHubRepos';
 import { db } from '../lib/firebase';
-import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
+import { getArchitectureMotion } from '../lib/themeMotion';
 import { formatDate, isSafeUrl } from '../lib/utils';
 import { AudioVisualizerCanvas } from './AudioVisualizerCanvas';
 import { RollCraftMiniDemo } from './RollCraftMiniDemo';
@@ -28,7 +28,6 @@ export function ProjectsPage() {
   const { t, language, surfaceTheme } = useApp();
   const { repos: githubRepos, profile: githubProfile, loading: githubLoading } = useGitHubRepos();
   const archMotion = getArchitectureMotion(surfaceTheme);
-  const frameTransition = getFrameLayoutTransition(surfaceTheme);
 
   const [selectedProject, setSelectedProject] = useState<FlagshipProject | null>(null);
   const [customProjects, setCustomProjects] = useState<FlagshipProject[]>([]);
@@ -104,11 +103,14 @@ export function ProjectsPage() {
         </div>
 
         {githubProfile && (
-          <a
+          <motion.a
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             href={isSafeUrl(githubProfile.htmlUrl) ? githubProfile.htmlUrl : 'https://github.com/TrigerDottot'}
             target="_blank"
             rel="noopener noreferrer"
-            className="surface-panel px-5 py-3.5 inline-flex items-center gap-4 text-sm font-medium text-primary-ink hover:brightness-105 shrink-0"
+            className="surface-panel px-5 py-3.5 inline-flex items-center gap-4 text-sm font-medium text-primary-ink hover:brightness-105 shrink-0 transition-all duration-200"
           >
             <div>
               <div className="text-xs text-muted-ink">@{githubProfile.login}</div>
@@ -117,43 +119,36 @@ export function ProjectsPage() {
               </div>
             </div>
             <ExternalLink className="h-4 w-4 text-accent-ink" />
-          </a>
+          </motion.a>
         )}
       </section>
 
-      {/* Flagship Case Studies with smooth <= 0.3s ease-out / M3E spring resize */}
-      <motion.section layout transition={frameTransition} className="space-y-6">
+      {/* Flagship Case Studies */}
+      <section className="space-y-6">
         <h2 className="font-display text-2xl font-bold text-primary-ink">
           {t.projects.featuredHeading}
         </h2>
 
-        <motion.div
-          layout
-          transition={frameTransition}
-          className="grid grid-cols-1 lg:grid-cols-2 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {allFlagship.map((proj, idx) => {
-                const liveRepo = findRepoByHint(githubRepos, proj.repoHint);
-                const CategoryIcon =
-                  proj.category === 'Android & Mobile'
-                    ? Smartphone
-                    : proj.category === 'Rust & Desktop'
-                      ? Cpu
-                      : proj.category === 'QA & Automation'
-                        ? ShieldCheck
-                        : Code2;
-                return (
-                <motion.article
-                  key={proj.id}
-                  layout
-                  variants={archMotion.cardVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={archMotion.cardTransition(idx)}
-                  className="surface-panel p-6 sm:p-7 flex flex-col justify-between gap-6"
-                >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {allFlagship.map((proj, idx) => {
+            const liveRepo = findRepoByHint(githubRepos, proj.repoHint);
+            const CategoryIcon =
+              proj.category === 'Android & Mobile'
+                ? Smartphone
+                : proj.category === 'Rust & Desktop'
+                  ? Cpu
+                  : proj.category === 'QA & Automation'
+                    ? ShieldCheck
+                    : Code2;
+            return (
+              <motion.article
+                key={proj.id}
+                variants={archMotion.cardVariants}
+                initial="initial"
+                animate="animate"
+                transition={archMotion.cardTransition(idx)}
+                className="surface-panel p-6 sm:p-7 flex flex-col justify-between gap-6 transition-shadow duration-200"
+              >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 text-xs text-muted-ink">
@@ -243,14 +238,13 @@ export function ProjectsPage() {
                     </div>
                   </div>
                 </motion.article>
-                );
-              })}
-            </AnimatePresence>
-          </motion.div>
-      </motion.section>
+              );
+            })}
+        </div>
+      </section>
 
-      {/* Auto-Fetched GitHub Repositories with smooth <= 0.3s ease-out / M3E spring resize */}
-      <motion.section layout transition={frameTransition} className="space-y-5">
+      {/* Auto-Fetched GitHub Repositories */}
+      <section className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-bold text-primary-ink">
             {t.projects.githubHeading}
@@ -259,7 +253,7 @@ export function ProjectsPage() {
             href="https://github.com/TrigerDottot"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-medium text-accent-ink inline-flex items-center gap-1.5 hover:underline"
+            className="text-sm font-medium text-accent-ink inline-flex items-center gap-1.5 hover:underline transition-colors duration-200"
           >
             <span>github.com/TrigerDottot</span>
             <ExternalLink className="h-3.5 w-3.5" />
@@ -267,34 +261,24 @@ export function ProjectsPage() {
         </div>
 
         {githubLoading ? (
-          <div className="surface-panel p-8 text-sm text-secondary-ink">
+          <div className="surface-panel p-8 text-sm text-secondary-ink animate-pulse">
             {t.projects.githubLoading}
           </div>
         ) : visibleGithubRepos.length === 0 ? (
-          <motion.div
-            layout
-            transition={frameTransition}
-            className="surface-panel p-8 text-sm text-secondary-ink"
-          >
+          <div className="surface-panel p-8 text-sm text-secondary-ink">
             {t.projects.githubEmpty}
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            layout
-            transition={frameTransition}
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"
-          >
-            <AnimatePresence mode="popLayout">
-              {visibleGithubRepos.map((repo, idx) => (
-                <motion.a
-                  key={repo.id}
-                  layout
-                  variants={archMotion.cardVariants}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  transition={archMotion.cardTransition(idx)}
-                  whileHover={{ y: -3 }}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            {visibleGithubRepos.map((repo, idx) => (
+              <motion.a
+                key={repo.id}
+                variants={archMotion.cardVariants}
+                initial="initial"
+                animate="animate"
+                transition={archMotion.cardTransition(idx)}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.985 }}
                   href={isSafeUrl(repo.htmlUrl) ? repo.htmlUrl : 'https://github.com/TrigerDottot'}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -338,12 +322,11 @@ export function ProjectsPage() {
                       <ExternalLink className="h-3 w-3" />
                     </span>
                   </div>
-                </motion.a>
-              ))}
-            </AnimatePresence>
-          </motion.div>
+              </motion.a>
+            ))}
+          </div>
         )}
-      </motion.section>
+      </section>
 
       {/* Project Detail Dialog */}
       <Dialog

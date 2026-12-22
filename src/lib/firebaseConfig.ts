@@ -73,6 +73,17 @@ interface FirestoreRestDoc {
   fields?: Record<string, FirestoreRestValue>;
 }
 
+const SITE_SETTINGS_MISSING_KEY = 'dm_site_settings_missing';
+
+export function clearSiteSettingsMissingFlag(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.sessionStorage.removeItem(SITE_SETTINGS_MISSING_KEY);
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+}
+
 /**
  * Fetches the public siteSettings/profile document via the Firestore REST API
  * so the home page stays in sync with Admin Studio edits without downloading
@@ -81,13 +92,31 @@ interface FirestoreRestDoc {
 export async function fetchSiteSettingsRest(): Promise<SiteSettingsFields | null> {
   if (!isUsableFirebaseConfig(resolvedFirebaseConfig)) return null;
 
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage.getItem(SITE_SETTINGS_MISSING_KEY) === '1') {
+      return null;
+    }
+  } catch {
+    // Ignore sessionStorage restrictions
+  }
+
   const databaseId = resolvedFirebaseConfig.firestoreDatabaseId || '(default)';
+  // Publicly readable Firestore document — omit ?key= so no API key ever appears in network logs
   const url =
     `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(resolvedFirebaseConfig.projectId)}` +
-    `/databases/${encodeURIComponent(databaseId)}/documents/siteSettings/profile` +
-    `?key=${encodeURIComponent(resolvedFirebaseConfig.apiKey)}`;
+    `/databases/${encodeURIComponent(databaseId)}/documents/siteSettings/profile`;
 
   const res = await fetch(url, { method: 'GET' });
+  if (res.status === 404) {
+    try {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.setItem(SITE_SETTINGS_MISSING_KEY, '1');
+      }
+    } catch {
+      // Ignore sessionStorage restrictions
+    }
+    return null;
+  }
   if (!res.ok) return null;
 
   const json = (await res.json()) as FirestoreRestDoc;

@@ -1,4 +1,5 @@
 import { Check, Languages, Moon, Sun } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import type { SurfaceTheme } from '../lib/i18n';
 import { cn } from '../lib/utils';
@@ -78,18 +79,35 @@ export function AppearanceStudioDialog() {
                   >
                     <span
                       className={cn(
-                        'mt-0.5 h-9 w-9 shrink-0 rounded-xl bg-gradient-to-br border border-white/60 flex items-center justify-center shadow-xs',
+                        'mt-0.5 h-9 w-9 shrink-0 rounded-xl bg-gradient-to-br border border-white/60 flex items-center justify-center shadow-xs transition-transform duration-200',
+                        active && 'scale-105',
                         swatch.bg
                       )}
                     >
-                      {active ? (
-                        <Check className="h-4 w-4" style={{ color: swatch.accent }} />
-                      ) : (
-                        <span
-                          className="h-2.5 w-2.5 rounded-full"
-                          style={{ backgroundColor: swatch.accent }}
-                        />
-                      )}
+                      <AnimatePresence mode="wait" initial={false}>
+                        {active ? (
+                          <motion.span
+                            key="check"
+                            initial={{ opacity: 0, scale: 0.6 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.6 }}
+                            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                            className="inline-flex items-center justify-center"
+                          >
+                            <Check className="h-4 w-4" style={{ color: swatch.accent }} />
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="dot"
+                            initial={{ opacity: 0, scale: 0.6 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.6 }}
+                            transition={{ duration: 0.14 }}
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: swatch.accent }}
+                          />
+                        )}
+                      </AnimatePresence>
                     </span>
                     <div className="min-w-0">
                       <div className="text-sm font-semibold text-primary-ink leading-tight">
@@ -132,7 +150,20 @@ export function AppearanceStudioDialog() {
                     )}
                   >
                     <span className="text-xs font-semibold text-primary-ink flex items-center gap-1.5">
-                      {active && <Check className="h-3.5 w-3.5 text-accent-ink shrink-0" />}
+                      <AnimatePresence initial={false}>
+                        {active && (
+                          <motion.span
+                            key="engine-check"
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.5 }}
+                            transition={{ duration: 0.15, ease: [0.16, 1, 0.3, 1] }}
+                            className="inline-flex items-center"
+                          >
+                            <Check className="h-3.5 w-3.5 text-accent-ink shrink-0" />
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                       <span>{info.name}</span>
                     </span>
                     <span className="text-[11px] text-secondary-ink leading-snug">

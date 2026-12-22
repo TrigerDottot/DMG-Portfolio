@@ -276,16 +276,32 @@ export function ContactPage() {
                 <div className="min-w-0 flex-1 space-y-2">
                   <div>
                     <div className="text-xs text-muted-ink">{t.contact.emailLabel}</div>
-                    {revealed ? (
-                      <a
-                        href={`mailto:${decodeChars(EMAIL_CODES)}`}
-                        className="font-mono font-medium text-primary-ink hover:text-accent-ink break-all transition-colors"
-                      >
-                        {directEmail}
-                      </a>
-                    ) : (
-                      <span className="font-mono text-secondary-ink">{directEmail}</span>
-                    )}
+                    <AnimatePresence mode="wait" initial={false}>
+                      {revealed ? (
+                        <motion.a
+                          key="revealed-email"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                          href={`mailto:${decodeChars(EMAIL_CODES)}`}
+                          className="block font-mono font-medium text-primary-ink hover:text-accent-ink break-all transition-colors"
+                        >
+                          {directEmail}
+                        </motion.a>
+                      ) : (
+                        <motion.span
+                          key="masked-email"
+                          initial={{ opacity: 0, y: 4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -4 }}
+                          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                          className="block font-mono text-secondary-ink"
+                        >
+                          {directEmail}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
@@ -297,21 +313,43 @@ export function ContactPage() {
                       {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
                       <span>{revealed ? t.contact.hideContact : t.contact.revealContact}</span>
                     </Button>
-                    {revealed && (
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        size="sm"
-                        onClick={() => void handleCopyEmail()}
-                      >
-                        {copiedEmail ? (
-                          <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" />
-                        )}
-                        <span>{copiedEmail ? t.contact.emailCopied : t.contact.copyEmail}</span>
-                      </Button>
-                    )}
+                    <AnimatePresence initial={false}>
+                      {revealed && (
+                        <motion.span
+                          key="copy-email-btn"
+                          initial={{ opacity: 0, scale: 0.92 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          exit={{ opacity: 0, scale: 0.92 }}
+                          transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                          className="inline-flex"
+                        >
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => void handleCopyEmail()}
+                          >
+                            <AnimatePresence mode="wait" initial={false}>
+                              <motion.span
+                                key={copiedEmail ? 'copied' : 'copy'}
+                                initial={{ opacity: 0, scale: 0.75 }}
+                                animate={{ opacity: 1, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.75 }}
+                                transition={{ duration: 0.14 }}
+                                className="inline-flex items-center"
+                              >
+                                {copiedEmail ? (
+                                  <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                                ) : (
+                                  <Copy className="h-3.5 w-3.5" />
+                                )}
+                              </motion.span>
+                            </AnimatePresence>
+                            <span>{copiedEmail ? t.contact.emailCopied : t.contact.copyEmail}</span>
+                          </Button>
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </div>
                 </div>
               </div>
@@ -511,14 +549,21 @@ export function ContactPage() {
                         />
                       </div>
 
-                      {formError && (
-                        <div
-                          role="alert"
-                          className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300"
-                        >
-                          {formError}
-                        </div>
-                      )}
+                      <AnimatePresence initial={false}>
+                        {formError && (
+                          <motion.div
+                            key="contact-form-error"
+                            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                            transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                            role="alert"
+                            className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300"
+                          >
+                            {formError}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
 
                       <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
                         <Button type="submit" variant="crystal" size="lg" disabled={submitting}>
@@ -600,11 +645,22 @@ export function ContactPage() {
                         size="lg"
                         onClick={() => void handleCopyDraft()}
                       >
-                        {copiedDraft ? (
-                          <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                        ) : (
-                          <Copy className="h-4 w-4" />
-                        )}
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.span
+                            key={copiedDraft ? 'draft-copied' : 'draft-copy'}
+                            initial={{ opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.75 }}
+                            transition={{ duration: 0.14 }}
+                            className="inline-flex items-center"
+                          >
+                            {copiedDraft ? (
+                              <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                            ) : (
+                              <Copy className="h-4 w-4" />
+                            )}
+                          </motion.span>
+                        </AnimatePresence>
                         <span>{copiedDraft ? t.contact.draftCopied : t.contact.copyDraft}</span>
                       </Button>
                     </div>

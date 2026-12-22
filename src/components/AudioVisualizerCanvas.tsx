@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { useBeats } from '../hooks/useBeats';
 import {
   formatAudioTime,
   getProxiedAudioUrl,
+  hasAudioProxyServer,
   isGitHubAudioUrl,
+  markAudioProxyUnavailable,
 } from '../lib/beats';
 import { cn } from '../lib/utils';
 import { Button } from './ui/button';
@@ -143,12 +146,18 @@ export function AudioVisualizerCanvas() {
     directAudio.src = audioUrl;
     directAudio.currentTime = 0;
     setEngine('direct');
+    activeEngineRef.current = 'direct';
     setAudioError(false);
     directAudio.play().then(
-      () => setPlaying(true),
       () => {
-        setPlaying(false);
-        setAudioError(true);
+        setAudioError(false);
+        setPlaying(true);
+      },
+      () => {
+        if (activeEngineRef.current === 'direct') {
+          setPlaying(false);
+          setAudioError(true);
+        }
       }
     );
   };
@@ -161,28 +170,38 @@ export function AudioVisualizerCanvas() {
 
     if (fallbackAudioRef.current) fallbackAudioRef.current.pause();
 
+    const needsProxy = isGitHubAudioUrl(trackUrl);
+    if (needsProxy && !hasAudioProxyServer()) {
+      // Static hosts (e.g., GitHub Pages) have no /api/beats/audio proxy,
+      // so go straight to direct playback with BPM-synced visuals and zero 404s.
+      triedDirectFallbackRef.current = true;
+      startDirectFallback(trackUrl);
+      return;
+    }
+
     const corsAudio = corsAudioRef.current;
     const canAttachAnalyser = ensureAnalyserConnected();
     if (!corsAudio || !canAttachAnalyser) {
+      triedDirectFallbackRef.current = true;
       startDirectFallback(trackUrl);
       return;
     }
 
     // Use allowlisted server proxy for GitHub Release assets so Web Audio FFT receives CORS headers
-    const corsSrc = isGitHubAudioUrl(trackUrl) ? getProxiedAudioUrl(trackUrl) : trackUrl;
+    const corsSrc = needsProxy ? getProxiedAudioUrl(trackUrl) : trackUrl;
     corsAudio.src = corsSrc;
     corsAudio.currentTime = 0;
     setEngine('fft');
+    activeEngineRef.current = 'fft';
     corsAudio.play().then(
       () => setPlaying(true),
       () => {
-        if (!triedDirectFallbackRef.current) {
-          triedDirectFallbackRef.current = true;
-          startDirectFallback(trackUrl);
-        } else {
-          setPlaying(false);
-          setAudioError(true);
+        if (triedDirectFallbackRef.current) return;
+        if (needsProxy) {
+          markAudioProxyUnavailable();
         }
+        triedDirectFallbackRef.current = true;
+        startDirectFallback(trackUrl);
       }
     );
   };
@@ -385,14 +404,14 @@ export function AudioVisualizerCanvas() {
 
   const handleCorsAudioError = () => {
     if (!selectedTrack) return;
-    if (!corsAudioRef.current?.getAttribute('src')) return;
-    if (!triedDirectFallbackRef.current) {
-      triedDirectFallbackRef.current = true;
-      startDirectFallback(selectedTrack.audioUrl);
-    } else {
-      setPlaying(false);
-      setAudioError(true);
+    if (activeEngineRef.current !== 'fft' || triedDirectFallbackRef.current) return;
+    const src = corsAudioRef.current?.getAttribute('src') || '';
+    if (!src) return;
+    if (src.startsWith('/api/beats/audio')) {
+      markAudioProxyUnavailable();
     }
+    triedDirectFallbackRef.current = true;
+    startDirectFallback(selectedTrack.audioUrl);
   };
 
   return (
@@ -402,16 +421,16 @@ export function AudioVisualizerCanvas() {
         crossOrigin="anonymous"
         preload="none"
         onTimeUpdate={(e) => {
-          if (engine === 'fft') setCurrentTime(e.currentTarget.currentTime);
+          if (activeEngineRef.current === 'fft') setCurrentTime(e.currentTarget.currentTime);
         }}
         onLoadedMetadata={(e) => {
-          if (engine === 'fft') {
+          if (activeEngineRef.current === 'fft') {
             const d = e.currentTarget.duration;
             setDuration(Number.isFinite(d) ? d : 0);
           }
         }}
         onEnded={() => {
-          if (engine === 'fft') {
+          if (activeEngineRef.current === 'fft') {
             setPlaying(false);
             setCurrentTime(0);
           }
@@ -423,22 +442,22 @@ export function AudioVisualizerCanvas() {
         ref={fallbackAudioRef}
         preload="none"
         onTimeUpdate={(e) => {
-          if (engine === 'direct') setCurrentTime(e.currentTarget.currentTime);
+          if (activeEngineRef.current === 'direct') setCurrentTime(e.currentTarget.currentTime);
         }}
         onLoadedMetadata={(e) => {
-          if (engine === 'direct') {
+          if (activeEngineRef.current === 'direct') {
             const d = e.currentTarget.duration;
             setDuration(Number.isFinite(d) ? d : 0);
           }
         }}
         onEnded={() => {
-          if (engine === 'direct') {
+          if (activeEngineRef.current === 'direct') {
             setPlaying(false);
             setCurrentTime(0);
           }
         }}
         onError={() => {
-          if (engine === 'direct') {
+          if (activeEngineRef.current === 'direct') {
             setPlaying(false);
             setAudioError(true);
           }
@@ -464,26 +483,51 @@ export function AudioVisualizerCanvas() {
 
         <div className="flex items-center gap-2">
           <div className="inline-flex rounded-xl p-0.5 border border-subtle-ink bg-black/5 dark:bg-white/5">
-            {(['bars', 'oscillator'] as VisualMode[]).map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                aria-pressed={mode === m}
-                className={cn(
-                  'px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap',
-                  mode === m ? 'crystal-cta' : 'text-secondary-ink hover:text-primary-ink'
-                )}
-              >
-                {m === 'bars'
-                  ? t.projects.visualizerBarsLabel
-                  : t.projects.visualizerOscillatorLabel}
-              </button>
-            ))}
+            {(['bars', 'oscillator'] as VisualMode[]).map((m) => {
+              const active = mode === m;
+              return (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  aria-pressed={active}
+                  className={cn(
+                    'relative z-10 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-200 active:scale-[0.96] cursor-pointer whitespace-nowrap',
+                    active
+                      ? 'text-[var(--accent-primary-fg)]'
+                      : 'text-secondary-ink hover:text-primary-ink'
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="visualizer-mode-pill"
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className="crystal-cta absolute inset-0 -z-10 rounded-lg"
+                    />
+                  )}
+                  <span>
+                    {m === 'bars'
+                      ? t.projects.visualizerBarsLabel
+                      : t.projects.visualizerOscillatorLabel}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
           <Button type="button" size="sm" variant="secondary" onClick={handleTogglePlay}>
-            {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={playing ? 'pause' : 'play'}
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                transition={{ duration: 0.14 }}
+                className="inline-flex items-center"
+              >
+                {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+              </motion.span>
+            </AnimatePresence>
             <span>
               {playing ? t.projects.visualizerTogglePause : t.projects.visualizerTogglePlay}
             </span>
@@ -541,11 +585,21 @@ export function AudioVisualizerCanvas() {
           <p className="text-[11px] text-muted-ink">{t.projects.visualizerNoBeatsHint}</p>
         )}
 
-        {audioError && (
-          <p className="text-[11px] text-rose-500" role="alert">
-            {t.projects.visualizerAudioError}
-          </p>
-        )}
+        <AnimatePresence initial={false}>
+          {audioError && (
+            <motion.p
+              key="viz-audio-error"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+              className="text-[11px] text-rose-500"
+              role="alert"
+            >
+              {t.projects.visualizerAudioError}
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

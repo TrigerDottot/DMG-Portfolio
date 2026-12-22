@@ -25,6 +25,7 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
+import { AnimatePresence, motion } from 'motion/react';
 import { invalidateBeatsCache } from '../hooks/useBeats';
 import {
   BEAT_GENRES,
@@ -506,14 +507,33 @@ export function AdminBeatsTab({ userId, language, onNotice }: AdminBeatsTabProps
           </div>
         </div>
 
-        {syncError && (
-          <p className="text-xs font-medium text-rose-500" role="alert">
-            {syncError}
-          </p>
-        )}
+        <AnimatePresence initial={false}>
+          {syncError && (
+            <motion.p
+              key="sync-error"
+              initial={{ opacity: 0, y: -4 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.16 }}
+              className="text-xs font-medium text-rose-500"
+              role="alert"
+            >
+              {syncError}
+            </motion.p>
+          )}
+        </AnimatePresence>
 
-        {discoveredAssets !== null && (
-          <div className="border-t border-subtle-ink pt-4 space-y-3">
+        <AnimatePresence initial={false}>
+          {discoveredAssets !== null && (
+            <motion.div
+              key="discovered-assets"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="border-t border-subtle-ink pt-4 space-y-3">
             {discoveredAssets.length === 0 ? (
               <p className="text-xs text-secondary-ink">
                 {es
@@ -585,8 +605,10 @@ export function AdminBeatsTab({ userId, language, onNotice }: AdminBeatsTabProps
                 )}
               </>
             )}
-          </div>
-        )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
       {/* Manual Track Form + Track List */}
@@ -753,11 +775,22 @@ export function AdminBeatsTab({ userId, language, onNotice }: AdminBeatsTabProps
                         onClick={() => handleTogglePreview(track)}
                         aria-label={isPreviewing ? 'Pause preview' : 'Play preview'}
                       >
-                        {isPreviewing ? (
-                          <Pause className="h-3.5 w-3.5" />
-                        ) : (
-                          <Play className="h-3.5 w-3.5" />
-                        )}
+                        <AnimatePresence mode="wait" initial={false}>
+                          <motion.span
+                            key={isPreviewing ? 'pause' : 'play'}
+                            initial={{ opacity: 0, scale: 0.75 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.75 }}
+                            transition={{ duration: 0.14 }}
+                            className="inline-flex items-center justify-center"
+                          >
+                            {isPreviewing ? (
+                              <Pause className="h-3.5 w-3.5" />
+                            ) : (
+                              <Play className="h-3.5 w-3.5" />
+                            )}
+                          </motion.span>
+                        </AnimatePresence>
                       </Button>
 
                       <div className="min-w-0">

@@ -22,9 +22,11 @@ import {
   setDoc,
   updateDoc,
 } from 'firebase/firestore';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { type ProjectCategory } from '../data/portfolioData';
 import { db, handleFirestoreError, isFirebaseConfigured, OperationType } from '../lib/firebase';
+import { clearSiteSettingsMissingFlag } from '../lib/firebaseConfig';
 import { formatDate } from '../lib/utils';
 import { AdminBeatsTab } from './AdminBeatsTab';
 import { Button } from './ui/button';
@@ -276,6 +278,7 @@ export function AdminPage() {
         updatedBy: user.uid,
         updatedAt: serverTimestamp(),
       });
+      clearSiteSettingsMissingFlag();
       await refreshSiteSettings();
       showToast(language === 'es-MX' ? 'Ajustes guardados.' : 'Settings saved.');
     } catch (err) {
@@ -359,12 +362,22 @@ export function AdminPage() {
         </div>
       </div>
 
-      {statusNotice && (
-        <div className="rounded-xl border border-[var(--accent-primary)]/40 bg-accent-soft px-4 py-3 text-sm font-medium text-primary-ink flex items-center gap-2">
-          <Check className="h-4 w-4 text-accent-ink" />
-          <span>{statusNotice}</span>
-        </div>
-      )}
+      <AnimatePresence initial={false}>
+        {statusNotice && (
+          <motion.div
+            key={statusNotice}
+            initial={{ opacity: 0, y: -8, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -6, scale: 0.985 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            role="status"
+            className="rounded-xl border border-[var(--accent-primary)]/40 bg-accent-soft px-4 py-3 text-sm font-medium text-primary-ink flex items-center gap-2"
+          >
+            <Check className="h-4 w-4 text-accent-ink shrink-0" />
+            <span>{statusNotice}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <Tabs defaultValue="projects">
         <TabsList>

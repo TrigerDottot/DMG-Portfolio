@@ -1,5 +1,5 @@
 import { Compass, ExternalLink, GitFork, Layers, Moon, SlidersHorizontal, Star, Sun } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { FLAGSHIP_PROJECTS } from '../data/portfolioData';
 import { findRepoByHint, useGitHubRepos } from '../hooks/useGitHubRepos';
@@ -171,12 +171,23 @@ export function HomePage() {
                       {colorMode === 'dark' ? t.appearance.dark : t.appearance.light}
                     </span>
                   </div>
-                  <div className="font-display text-lg sm:text-xl font-bold text-primary-ink">
-                    {activeThemeMeta.name}
-                  </div>
-                  <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
-                    {activeThemeMeta.desc}
-                  </p>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={`${surfaceTheme}-${colorMode}`}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
+                      className="space-y-1.5"
+                    >
+                      <div className="font-display text-lg sm:text-xl font-bold text-primary-ink">
+                        {activeThemeMeta.name}
+                      </div>
+                      <p className="text-xs sm:text-sm text-secondary-ink leading-relaxed">
+                        {activeThemeMeta.desc}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -238,6 +249,14 @@ export function HomePage() {
               >
                 {SURFACE_PILLS.map((theme) => {
                   const active = surfaceTheme === theme.id;
+                  const pillRadius =
+                    isLiquid || isCrystal
+                      ? 'rounded-full'
+                      : isM3
+                        ? active
+                          ? 'rounded-full'
+                          : 'rounded-2xl'
+                        : 'rounded-xl';
                   return (
                     <button
                       key={theme.id}
@@ -245,23 +264,28 @@ export function HomePage() {
                       onClick={() => setSurfaceTheme(theme.id)}
                       className={cn(
                         'relative z-10 px-3 py-2 text-xs font-semibold transition-all duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] whitespace-nowrap truncate cursor-pointer',
-                        isLiquid || isCrystal
-                          ? 'rounded-full'
-                          : isM3
-                            ? active
-                              ? 'rounded-full'
-                              : 'rounded-2xl'
-                            : 'rounded-xl',
+                        pillRadius,
                         active
                           ? isLiquid
-                            ? 'liquid-droplet-pill'
-                            : 'crystal-cta'
+                            ? 'text-primary-ink'
+                            : 'text-[var(--accent-primary-fg)]'
                           : isLiquid || isCrystal
                             ? 'text-secondary-ink hover:text-primary-ink'
                             : 'border border-subtle-ink bg-[var(--surface-elevated)] text-secondary-ink hover:text-primary-ink'
                       )}
                     >
-                      {theme.shortLabel}
+                      {active && (
+                        <motion.span
+                          layoutId="home-theme-pill"
+                          transition={archMotion.navIndicatorTransition}
+                          className={cn(
+                            'absolute inset-0 -z-10',
+                            pillRadius,
+                            isLiquid ? 'liquid-droplet-pill' : 'crystal-cta'
+                          )}
+                        />
+                      )}
+                      <span>{theme.shortLabel}</span>
                     </button>
                   );
                 })}

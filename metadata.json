@@ -1,6 +1,5 @@
 {
   "name": "Diego Martinez — Software Engineer Portfolio",
   "description": "Portfolio of Diego Martinez: Computer Systems Engineer specializing in Full Stack, Android, Rust, and QA Engineering.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }

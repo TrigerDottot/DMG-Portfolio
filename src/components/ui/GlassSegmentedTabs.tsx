@@ -64,7 +64,7 @@ export function GlassSegmentedTabs<T extends string>({
               key={item.id}
               value={item.id}
               className={cn(
-                'relative z-10 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 rounded-md transition-colors cursor-pointer',
+                'relative z-10 px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 rounded-md transition-all duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer',
                 active
                   ? 'text-background'
                   : 'text-secondary-ink hover:text-foreground'
@@ -101,7 +101,7 @@ export function GlassSegmentedTabs<T extends string>({
                 type="button"
                 onClick={() => onChange(item.id)}
                 className={cn(
-                  'relative px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 rounded-md transition-all cursor-pointer',
+                  'relative px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 rounded-md transition-all duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] cursor-pointer',
                   active
                     ? 'bg-background text-foreground shadow-xs'
                     : 'text-muted-foreground hover:text-foreground'

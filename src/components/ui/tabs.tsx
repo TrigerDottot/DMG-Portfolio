@@ -102,7 +102,7 @@ export const TabsTrigger = React.forwardRef<
         ref={ref}
         value={value}
         className={cn(
-          'inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs cursor-pointer',
+          'inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium transition-all duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs cursor-pointer',
           className
         )}
         {...props}
@@ -117,7 +117,7 @@ export const TabsTrigger = React.forwardRef<
       <UiSdkTabsTab
         value={value}
         className={cn(
-          'inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium text-secondary-ink transition-colors hover:text-foreground data-[selected]:bg-foreground data-[selected]:text-background data-[active]:bg-foreground data-[active]:text-background cursor-pointer',
+          'inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-md px-3.5 py-1.5 text-xs sm:text-sm font-medium text-secondary-ink transition-all duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] hover:text-foreground data-[selected]:bg-foreground data-[selected]:text-background data-[active]:bg-foreground data-[active]:text-background cursor-pointer',
           className
         )}
       >
@@ -131,7 +131,7 @@ export const TabsTrigger = React.forwardRef<
       ref={ref}
       value={value}
       className={cn(
-        'inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-medium text-secondary-ink transition-all duration-150 hover:text-primary-ink data-[state=active]:crystal-cta cursor-pointer',
+        'inline-flex items-center justify-center whitespace-nowrap shrink-0 rounded-xl px-4 py-2 text-xs sm:text-sm font-medium text-secondary-ink transition-all duration-[180ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.97] hover:text-primary-ink data-[state=active]:crystal-cta cursor-pointer',
         className
       )}
       {...props}
@@ -150,7 +150,7 @@ export const TabsContent = React.forwardRef<
 
   if (uiEngine === 'ui-sdk') {
     return (
-      <UiSdkTabsPanel value={value} className={cn('mt-6 focus-visible:outline-none', className)}>
+      <UiSdkTabsPanel value={value} className={cn('tab-panel-motion mt-6 focus-visible:outline-none', className)}>
         {children}
       </UiSdkTabsPanel>
     );
@@ -160,7 +160,7 @@ export const TabsContent = React.forwardRef<
     <TabsPrimitive.Content
       ref={ref}
       value={value}
-      className={cn('mt-6 focus-visible:outline-none', className)}
+      className={cn('tab-panel-motion mt-6 focus-visible:outline-none', className)}
       {...props}
     >
       {children}
