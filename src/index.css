@@ -1,10 +1,34 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-card: var(--surface-elevated);
+  --color-card-foreground: var(--text-primary);
+  --color-popover: var(--surface-elevated);
+  --color-popover-foreground: var(--text-primary);
+  --color-primary: var(--accent-primary);
+  --color-primary-foreground: var(--accent-primary-fg);
+  --color-secondary: var(--accent-soft);
+  --color-secondary-foreground: var(--text-primary);
+  --color-muted: var(--accent-soft);
+  --color-muted-foreground: var(--text-muted);
+  --color-accent: var(--accent-soft);
+  --color-accent-foreground: var(--text-primary);
+  --color-border: var(--surface-border-subtle);
+  --color-input: var(--surface-border-subtle);
+  --color-ring: var(--accent-primary);
+  --radius-sm: calc(var(--radius-inner) - 4px);
+  --radius-md: var(--radius-inner);
+  --radius-lg: var(--radius-outer);
 }
 
 :root {
@@ -831,5 +855,109 @@ html[data-surface="frosted-glass"] {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* @ui-sdk/react SegmentedControl moving indicator bound to primitive CSS variables */
+.ui-sdk-seg-indicator {
+  position: absolute;
+  left: var(--segmented-control-indicator-left, 0px);
+  top: var(--segmented-control-indicator-top, 0px);
+  width: var(--segmented-control-indicator-width, 0px);
+  height: var(--segmented-control-indicator-height, 0px);
+  pointer-events: none;
+  transition:
+    left 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    top 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    width 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  z-index: 0;
+}
+
+/* Print-ready ATS Resume output */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.45in;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body.printing-resume #root {
+    display: none !important;
+  }
+
+  body.printing-resume .print-hide {
+    display: none !important;
+  }
+
+  body.printing-resume [role="dialog"],
+  body.printing-resume [data-ui-sdk-dialog-viewport] {
+    position: static !important;
+    transform: none !important;
+    inset: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    width: 100% !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    overflow: visible !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  body.printing-resume [role="dialog"]::before,
+  body.printing-resume [role="dialog"]::after {
+    display: none !important;
+  }
+
+  #printable-resume {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    overflow: visible !important;
+  }
+
+  #printable-resume * {
+    color: #0f172a !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  #printable-resume .resume-muted {
+    color: #475569 !important;
+  }
+
+  #printable-resume .resume-rule {
+    border-color: #cbd5e1 !important;
+  }
+
+  #printable-resume section {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  #printable-resume a {
+    text-decoration: none !important;
   }
 }

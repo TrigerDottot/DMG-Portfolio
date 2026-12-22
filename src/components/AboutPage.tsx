@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import { FileText } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { SKILL_GROUPS } from '../data/portfolioData';
 import { getArchitectureMotion, getFrameLayoutTransition } from '../lib/themeMotion';
+import { ResumeDialog } from './ResumeDialog';
+import { Button } from './ui/button';
 import { GlassSegmentedTabs } from './ui/GlassSegmentedTabs';
 
 export function AboutPage() {
   const { t, language, surfaceTheme } = useApp();
   const [activeSkillGroup, setActiveSkillGroup] = useState<string>(SKILL_GROUPS[0].id);
+  const [resumeOpen, setResumeOpen] = useState(false);
   const archMotion = getArchitectureMotion(surfaceTheme);
   const frameTransition = getFrameLayoutTransition(surfaceTheme);
 
@@ -17,16 +21,27 @@ export function AboutPage() {
   return (
     <div className="space-y-14 pb-16 pt-8 sm:pt-12">
       {/* Header */}
-      <section className="max-w-3xl space-y-4">
-        <p className="text-xs sm:text-sm font-medium text-accent-ink">
-          Diego Martinez — Hermosillo, Sonora, Mexico
-        </p>
-        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-primary-ink">
-          {t.about.title}
-        </h1>
-        <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
-          {t.about.subtitle}
-        </p>
+      <section className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="max-w-3xl space-y-4">
+          <p className="text-xs sm:text-sm font-medium text-accent-ink">
+            Diego Martinez — Hermosillo, Sonora, Mexico
+          </p>
+          <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-tight text-primary-ink">
+            {t.about.title}
+          </h1>
+          <p className="text-base sm:text-lg text-secondary-ink leading-relaxed">
+            {t.about.subtitle}
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="crystal"
+          onClick={() => setResumeOpen(true)}
+          className="shrink-0 self-start md:self-auto"
+        >
+          <FileText className="h-4 w-4" />
+          <span>{t.contact.viewResumeCta}</span>
+        </Button>
       </section>
 
       {/* Story + Value Grid */}
@@ -208,6 +223,8 @@ export function AboutPage() {
           </div>
         </div>
       </section>
+
+      <ResumeDialog open={resumeOpen} onOpenChange={setResumeOpen} />
     </div>
   );
 }

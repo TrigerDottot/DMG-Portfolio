@@ -1,13 +1,14 @@
-import { Compass, ExternalLink, Layers, Moon, SlidersHorizontal, Sun } from 'lucide-react';
+import { Compass, ExternalLink, GitFork, Layers, Moon, SlidersHorizontal, Star, Sun } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { FLAGSHIP_PROJECTS } from '../data/portfolioData';
+import { findRepoByHint, useGitHubRepos } from '../hooks/useGitHubRepos';
 import type { SurfaceTheme } from '../lib/i18n';
 import {
   getArchitectureMotion,
   getFrameLayoutTransition,
 } from '../lib/themeMotion';
-import { cn } from '../lib/utils';
+import { cn, formatDate } from '../lib/utils';
 import { Button } from './ui/button';
 import { CrystalIconTile } from './ui/CrystalIconTile';
 
@@ -32,6 +33,7 @@ export function HomePage() {
     siteSettings,
   } = useApp();
 
+  const { repos: githubRepos } = useGitHubRepos();
   const archMotion = getArchitectureMotion(surfaceTheme);
   const frameTransition = getFrameLayoutTransition(surfaceTheme);
   const isLiquid = surfaceTheme === 'liquid-glass';
@@ -316,40 +318,68 @@ export function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {FLAGSHIP_PROJECTS.map((proj, idx) => (
-            <motion.article
-              key={proj.id}
-              variants={archMotion.cardVariants}
-              initial="initial"
-              animate="animate"
-              transition={archMotion.cardTransition(idx)}
-              whileHover={{ y: -3 }}
-              whileTap={{ scale: 0.985 }}
-              onClick={() => navigate('projects')}
-              className="surface-panel p-6 flex flex-col justify-between gap-5 cursor-pointer"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2 text-xs text-muted-ink">
-                  <span>{proj.category}</span>
-                  {proj.activeFocus && (
-                    <span className="font-semibold text-accent-ink">
-                      {t.projects.activeFocusLabel}
-                    </span>
-                  )}
+          {FLAGSHIP_PROJECTS.map((proj, idx) => {
+            const liveRepo = findRepoByHint(githubRepos, proj.repoHint);
+            return (
+              <motion.article
+                key={proj.id}
+                variants={archMotion.cardVariants}
+                initial="initial"
+                animate="animate"
+                transition={archMotion.cardTransition(idx)}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.985 }}
+                onClick={() => navigate('projects')}
+                className="surface-panel p-6 flex flex-col justify-between gap-5 cursor-pointer"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2 text-xs text-muted-ink">
+                    <span>{proj.category}</span>
+                    {proj.activeFocus && (
+                      <span className="font-semibold text-accent-ink">
+                        {t.projects.activeFocusLabel}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-primary-ink">{proj.title}</h3>
+                  <p className="text-sm font-medium text-secondary-ink">
+                    {language === 'es-MX' ? proj.subtitleEs : proj.subtitleEn}
+                  </p>
+                  <p className="text-sm text-muted-ink leading-relaxed line-clamp-3">
+                    {language === 'es-MX' ? proj.descriptionEs : proj.descriptionEn}
+                  </p>
                 </div>
-                <h3 className="font-display text-xl font-bold text-primary-ink">{proj.title}</h3>
-                <p className="text-sm font-medium text-secondary-ink">
-                  {language === 'es-MX' ? proj.subtitleEs : proj.subtitleEn}
-                </p>
-                <p className="text-sm text-muted-ink leading-relaxed line-clamp-3">
-                  {language === 'es-MX' ? proj.descriptionEs : proj.descriptionEn}
-                </p>
-              </div>
-              <div className="pt-4 border-t border-subtle-ink text-xs font-mono text-secondary-ink truncate">
-                {proj.stack.slice(0, 4).join(', ')}
-              </div>
-            </motion.article>
-          ))}
+                <div className="pt-4 border-t border-subtle-ink space-y-2">
+                  {liveRepo && (
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-ink tabular-nums">
+                      {liveRepo.language && (
+                        <span className="font-mono font-semibold text-accent-ink">
+                          {liveRepo.language}
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1">
+                        <Star className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{liveRepo.stargazersCount}</span>
+                      </span>
+                      <span className="inline-flex items-center gap-1">
+                        <GitFork className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{liveRepo.forksCount}</span>
+                      </span>
+                      {liveRepo.updatedAt && (
+                        <span>
+                          {language === 'es-MX' ? 'Act.' : 'Updated'}{' '}
+                          {formatDate(liveRepo.updatedAt, language)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div className="text-xs font-mono text-secondary-ink truncate">
+                    {proj.stack.slice(0, 4).join(', ')}
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
         </div>
       </section>
     </div>

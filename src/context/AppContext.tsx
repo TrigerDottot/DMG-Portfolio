@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
-import { TRANSLATIONS, type Language, type SurfaceTheme, type Translations } from '../lib/i18n';
+import { TRANSLATIONS, type Language, type SurfaceTheme, type Translations, type UIEngine } from '../lib/i18n';
 import { fetchSiteSettingsRest, isFirebaseConfigured } from '../lib/firebaseConfig';
 
 export type PageId = 'home' | 'about' | 'projects' | 'contact' | 'admin';
@@ -29,6 +29,8 @@ const DEFAULT_SETTINGS: SiteSettings = {
 interface AppContextValue {
   surfaceTheme: SurfaceTheme;
   setSurfaceTheme: (theme: SurfaceTheme) => void;
+  uiEngine: UIEngine;
+  setUiEngine: (engine: UIEngine) => void;
   colorMode: ColorMode;
   setColorMode: (mode: ColorMode) => void;
   toggleColorMode: () => void;
@@ -75,6 +77,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return 'expressive-crystal';
   });
 
+  const [uiEngine, setUiEngineState] = useState<UIEngine>(() => {
+    const saved = localStorage.getItem('dm_ui_engine');
+    if (saved === 'custom' || saved === 'shadcn' || saved === 'ui-sdk') {
+      return saved;
+    }
+    return 'custom';
+  });
+
   const [colorMode, setColorModeState] = useState<ColorMode>(() => {
     const saved = localStorage.getItem('dm_color_mode');
     if (saved === 'dark' || saved === 'light') return saved;
@@ -99,6 +109,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     root.setAttribute('data-surface', surfaceTheme);
     localStorage.setItem('dm_surface_theme', surfaceTheme);
   }, [surfaceTheme]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute('data-ui-engine', uiEngine);
+    localStorage.setItem('dm_ui_engine', uiEngine);
+  }, [uiEngine]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -285,6 +301,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setSurfaceTheme = (theme: SurfaceTheme) => setSurfaceThemeState(theme);
+  const setUiEngine = (engine: UIEngine) => setUiEngineState(engine);
   const setColorMode = (mode: ColorMode) => setColorModeState(mode);
   const toggleColorMode = () => setColorModeState((prev) => (prev === 'dark' ? 'light' : 'dark'));
   const setLanguage = (lang: Language) => setLanguageState(lang);
@@ -295,6 +312,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       value={{
         surfaceTheme,
         setSurfaceTheme,
+        uiEngine,
+        setUiEngine,
         colorMode,
         setColorMode,
         toggleColorMode,

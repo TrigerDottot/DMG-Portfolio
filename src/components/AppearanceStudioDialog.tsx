@@ -33,6 +33,8 @@ export function AppearanceStudioDialog() {
     setSurfaceTheme,
     colorMode,
     setColorMode,
+    uiEngine,
+    setUiEngine,
     language,
     setLanguage,
     t,
@@ -97,6 +99,45 @@ export function AppearanceStudioDialog() {
                         {info.desc}
                       </p>
                     </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* UI Component Engine Switcher */}
+          <div>
+            <p className="text-xs font-semibold tracking-wide text-muted-ink mb-2.5">
+              {t.appearance.uiEngineLabel}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              {(['custom', 'shadcn', 'ui-sdk'] as const).map((engineId) => {
+                const active = uiEngine === engineId;
+                const info = t.appearance.uiEngines[engineId];
+                return (
+                  <button
+                    key={engineId}
+                    type="button"
+                    onClick={() => setUiEngine(engineId)}
+                    className={cn(
+                      'flex flex-col items-start gap-0.5 p-3 border text-left transition-all duration-[200ms] active:scale-[0.98] cursor-pointer',
+                      engineId === 'shadcn'
+                        ? 'rounded-md'
+                        : engineId === 'ui-sdk'
+                          ? 'rounded-lg'
+                          : 'rounded-2xl',
+                      active
+                        ? 'border-[var(--accent-primary)] bg-accent-soft shadow-xs'
+                        : 'border-subtle-ink bg-[var(--surface-elevated)] hover:border-[var(--accent-primary)]/40'
+                    )}
+                  >
+                    <span className="text-xs font-semibold text-primary-ink flex items-center gap-1.5">
+                      {active && <Check className="h-3.5 w-3.5 text-accent-ink shrink-0" />}
+                      <span>{info.name}</span>
+                    </span>
+                    <span className="text-[11px] text-secondary-ink leading-snug">
+                      {info.desc}
+                    </span>
                   </button>
                 );
               })}

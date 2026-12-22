@@ -6,6 +6,8 @@ export type SurfaceTheme =
   | 'liquid-glass'
   | 'm3-expressive';
 
+export type UIEngine = 'custom' | 'shadcn' | 'ui-sdk';
+
 export interface Translations {
   nav: {
     home: string;
@@ -18,6 +20,12 @@ export interface Translations {
     title: string;
     subtitle: string;
     surfaceLabel: string;
+    uiEngineLabel: string;
+    uiEngines: {
+      custom: { name: string; desc: string };
+      shadcn: { name: string; desc: string };
+      'ui-sdk': { name: string; desc: string };
+    };
     modeLabel: string;
     languageLabel: string;
     light: string;
@@ -116,6 +124,25 @@ export interface Translations {
     draftCopied: string;
     exploreWorkCta: string;
     exploreAboutCta: string;
+    viewResumeCta: string;
+    modeTabAria: string;
+    modeDraftLabel: string;
+    modeMessageLabel: string;
+    formTitle: string;
+    formSubtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailFieldLabel: string;
+    emailPlaceholder: string;
+    subjectLabel: string;
+    subjectPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    submit: string;
+    submitting: string;
+    successTitle: string;
+    successDesc: string;
+    sendAnother: string;
     tracks: {
       fullstack: {
         label: string;
@@ -192,8 +219,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     appearance: {
       title: 'Visual Studio & Language',
-      subtitle: 'Switch surface materials, light/dark mode, and locale live.',
+      subtitle: 'Switch surface materials, UI component engine, light/dark mode, and locale live.',
       surfaceLabel: 'Surface Architecture',
+      uiEngineLabel: 'UI Component Engine',
+      uiEngines: {
+        custom: {
+          name: 'Original Crystal',
+          desc: 'Bespoke Radix & Motion controls',
+        },
+        shadcn: {
+          name: 'shadcn/ui',
+          desc: 'New York hairline tokens',
+        },
+        'ui-sdk': {
+          name: 'Vercel ui-sdk',
+          desc: '@ui-sdk/react primitives',
+        },
+      },
       modeLabel: 'Appearance Mode',
       languageLabel: 'Language',
       light: 'Light',
@@ -372,6 +414,25 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       draftCopied: 'Draft Copied',
       exploreWorkCta: 'View Case Studies',
       exploreAboutCta: 'Read About & Stack',
+      viewResumeCta: 'Print-Ready Resume',
+      modeTabAria: 'Choose how to get in touch',
+      modeDraftLabel: 'Email Draft',
+      modeMessageLabel: 'Send a Message',
+      formTitle: 'Send a Message Directly',
+      formSubtitle: 'Leave your details and note here and it will be delivered directly to my private inbox.',
+      nameLabel: 'Your Name',
+      namePlaceholder: 'Alex Rivera',
+      emailFieldLabel: 'Email Address',
+      emailPlaceholder: 'alex@company.com',
+      subjectLabel: 'Subject',
+      subjectPlaceholder: 'Full Stack / Android / QA Opportunity',
+      messageLabel: 'Message',
+      messagePlaceholder: 'Share details about your team, role, or project...',
+      submit: 'Send Message',
+      submitting: 'Sending...',
+      successTitle: 'Message Received',
+      successDesc: 'Thanks for reaching out. Your note has been saved to my inbox and I will follow up directly.',
+      sendAnother: 'Send Another Message',
       tracks: {
         fullstack: {
           label: 'Full Stack',
@@ -446,8 +507,23 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     appearance: {
       title: 'Estudio Visual e Idioma',
-      subtitle: 'Cambia entre materiales de superficie, modo claro/oscuro e idioma al instante.',
+      subtitle: 'Cambia materiales, motor de componentes UI, modo claro/oscuro e idioma al instante.',
       surfaceLabel: 'Arquitectura de Superficie',
+      uiEngineLabel: 'Motor de Componentes UI',
+      uiEngines: {
+        custom: {
+          name: 'Original Crystal',
+          desc: 'Controles Radix y Motion propios',
+        },
+        shadcn: {
+          name: 'shadcn/ui',
+          desc: 'Tokens New York de borde fino',
+        },
+        'ui-sdk': {
+          name: 'Vercel ui-sdk',
+          desc: 'Primitivas @ui-sdk/react',
+        },
+      },
       modeLabel: 'Apariencia',
       languageLabel: 'Idioma',
       light: 'Claro',
@@ -626,6 +702,25 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       draftCopied: 'Borrador Copiado',
       exploreWorkCta: 'Ver Proyectos',
       exploreAboutCta: 'Sobre Mí y Stack',
+      viewResumeCta: 'CV Listo para Imprimir',
+      modeTabAria: 'Elige cómo ponerte en contacto',
+      modeDraftLabel: 'Borrador de Correo',
+      modeMessageLabel: 'Enviar Mensaje',
+      formTitle: 'Enviar un Mensaje Directo',
+      formSubtitle: 'Deja tus datos y un breve mensaje para enviarlo directamente a mi bandeja privada.',
+      nameLabel: 'Tu Nombre',
+      namePlaceholder: 'Sofía Mendoza',
+      emailFieldLabel: 'Correo Electrónico',
+      emailPlaceholder: 'sofia@empresa.com',
+      subjectLabel: 'Asunto',
+      subjectPlaceholder: 'Oportunidad Full Stack / Android / QA',
+      messageLabel: 'Mensaje',
+      messagePlaceholder: 'Cuéntame sobre el equipo, la vacante o el proyecto...',
+      submit: 'Enviar Mensaje',
+      submitting: 'Enviando...',
+      successTitle: 'Mensaje Recibido',
+      successDesc: 'Gracias por escribir. Tu mensaje se guardó en mi bandeja privada y te responderé pronto.',
+      sendAnother: 'Enviar Otro Mensaje',
       tracks: {
         fullstack: {
           label: 'Full Stack',

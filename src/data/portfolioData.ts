@@ -19,6 +19,7 @@ export interface FlagshipProject {
   stack: string[];
   githubUrl: string;
   hasInteractiveVisualizer?: boolean;
+  hasInteractiveDice?: boolean;
 }
 
 export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
@@ -126,6 +127,7 @@ export const FLAGSHIP_PROJECTS: FlagshipProject[] = [
       'Procedural PCM Audio',
     ],
     githubUrl: 'https://github.com/TrigerDottot/RollCraft',
+    hasInteractiveDice: true,
   },
   {
     id: 'duality',
