@@ -50,7 +50,7 @@ export const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'print-hide fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm transition-opacity duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
+      'fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-sm transition-opacity duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
       className
     )}
     {...props}
@@ -67,19 +67,19 @@ export const DialogContent = React.forwardRef<
   if (uiEngine === 'ui-sdk') {
     return (
       <>
-        <UiSdkDialogBackdrop className="print-hide fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px]" />
-        <UiSdkDialogViewport className="fixed inset-0 z-50 flex items-center justify-center p-4 print:static print:block print:p-0">
+        <UiSdkDialogBackdrop className="fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-[2px]" />
+        <UiSdkDialogViewport className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <UiSdkDialogContent
             className={cn(
-              'relative w-full max-w-2xl rounded-xl border border-border bg-card text-foreground shadow-2xl flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none print:max-h-none print:overflow-visible print:border-0 print:shadow-none print:rounded-none',
+              'relative w-full max-w-2xl rounded-xl border border-border bg-card text-foreground shadow-2xl flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none',
               className
             )}
           >
-            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8 print:overflow-visible print:p-0">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8">
               {children}
             </div>
             <UiSdkDialogClose
-              className="print-hide absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-secondary-ink hover:text-foreground transition-colors cursor-pointer"
+              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background text-secondary-ink hover:text-foreground transition-colors cursor-pointer"
               aria-label="Close dialog"
             >
               <X className="h-4 w-4" />
@@ -97,16 +97,16 @@ export const DialogContent = React.forwardRef<
         <DialogPrimitive.Content
           ref={ref}
           className={cn(
-            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card text-card-foreground shadow-xl flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95 print:static print:translate-x-0 print:translate-y-0 print:max-h-none print:w-full print:overflow-visible print:border-0 print:shadow-none print:rounded-none',
+            'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-card text-card-foreground shadow-xl flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
             className
           )}
           {...props}
         >
-          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8 print:overflow-visible print:p-0">
+          <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8">
             {children}
           </div>
           <DialogPrimitive.Close
-            className="print-hide absolute right-4 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            className="absolute right-4 top-4 z-10 inline-flex h-8 w-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             aria-label="Close dialog"
           >
             <X className="h-4 w-4" />
@@ -122,16 +122,16 @@ export const DialogContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 surface-panel flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)] print:static print:translate-x-0 print:translate-y-0 print:max-h-none print:w-full print:overflow-visible print:border-0 print:shadow-none print:rounded-none',
+          'fixed left-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-2xl -translate-x-1/2 -translate-y-1/2 surface-panel flex flex-col max-h-[88vh] overflow-hidden p-0 focus:outline-none transition-all duration-[240ms] ease-[cubic-bezier(0.16,1,0.3,1)]',
           className
         )}
         {...props}
       >
-        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8 print:overflow-visible print:p-0">
+        <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain p-6 sm:p-8">
           {children}
         </div>
         <DialogPrimitive.Close
-          className="print-hide absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full surface-control-layer text-secondary-ink hover:text-primary-ink transition-colors cursor-pointer"
+          className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full surface-control-layer text-secondary-ink hover:text-primary-ink transition-colors cursor-pointer"
           aria-label="Close dialog"
         >
           <X className="h-4 w-4" />

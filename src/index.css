@@ -874,7 +874,11 @@ html[data-surface="frosted-glass"] {
   z-index: 0;
 }
 
-/* Print-ready ATS Resume output */
+/* Dedicated flat print-only resume portal (mounted directly on document.body) */
+#resume-print-portal {
+  display: none;
+}
+
 @media print {
   @page {
     size: letter;
@@ -894,70 +898,41 @@ html[data-surface="frosted-glass"] {
     print-color-adjust: exact;
   }
 
-  body.printing-resume #root {
+  body.printing-resume > *:not(#resume-print-portal) {
     display: none !important;
   }
 
-  body.printing-resume .print-hide {
-    display: none !important;
-  }
-
-  body.printing-resume [role="dialog"],
-  body.printing-resume [data-ui-sdk-dialog-viewport] {
+  body.printing-resume > #resume-print-portal {
+    display: block !important;
     position: static !important;
-    transform: none !important;
-    inset: auto !important;
-    max-width: none !important;
-    max-height: none !important;
     width: 100% !important;
-    height: auto !important;
-    padding: 0 !important;
     margin: 0 !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    overflow: visible !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-  }
-
-  body.printing-resume [role="dialog"]::before,
-  body.printing-resume [role="dialog"]::after {
-    display: none !important;
-  }
-
-  #printable-resume {
+    padding: 0 !important;
     background: #ffffff !important;
     color: #0f172a !important;
-    width: 100% !important;
-    max-width: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-    border: none !important;
     overflow: visible !important;
   }
 
-  #printable-resume * {
+  #resume-print-portal * {
     color: #0f172a !important;
     box-shadow: none !important;
     text-shadow: none !important;
   }
 
-  #printable-resume .resume-muted {
+  #resume-print-portal .resume-muted {
     color: #475569 !important;
   }
 
-  #printable-resume .resume-rule {
+  #resume-print-portal .resume-rule {
     border-color: #cbd5e1 !important;
   }
 
-  #printable-resume section {
+  #resume-print-portal section {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  #printable-resume a {
+  #resume-print-portal a {
     text-decoration: none !important;
   }
 }
